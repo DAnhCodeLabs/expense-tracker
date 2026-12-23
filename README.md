@@ -69,7 +69,9 @@ npm test
 
 Lệnh này chạy 137 test cho API, model và giao diện. Test chạy trên chính database của ứng dụng: sao lưu trước, chỉ xóa những gì test đã tạo, rồi đối chiếu để chắc chắn dữ liệu không đổi.
 
-Phần test giao diện hiện cần Windows và trình duyệt Edge. Trên hệ điều hành khác, chạy riêng phần máy chủ bằng `npm run test:server`.
+Muốn nhìn tận mắt trình duyệt tự thao tác, dùng `npm run test:xem`.
+
+Phần test giao diện hiện cần Windows và trình duyệt Brave hoặc Edge. Trên hệ điều hành khác, chạy riêng phần máy chủ bằng `npm run test:server`.
 
 ## Cấu trúc
 

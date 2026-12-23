@@ -10,6 +10,7 @@
     "server": "node --watch --env-file-if-exists=server/.env server/index.js",
     "client": "vite client",
     "test": "node --env-file=server/.env server/tests/run-all.js",
+    "test:xem": "set XEM=1&& npm test",
     "test:server": "node --env-file=server/.env --test \"server/tests/*.test.js\"",
     "test:client": "set PWTEST_CACHE_DIR=.local/playwright-cache&& playwright test -c client",
     "build": "vite build client",
