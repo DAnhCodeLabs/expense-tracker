@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { App, Button } from 'antd';
+import { AppstoreOutlined, HomeOutlined, LogoutOutlined } from '@ant-design/icons';
+import { api } from './api.js';
+import { Logo, Rosette } from './Brand.jsx';
+
+const PAGES = [
+  { path: '/', label: 'Tổng quan', icon: <HomeOutlined /> },
+  { path: '/categories', label: 'Danh mục', icon: <AppstoreOutlined /> },
+];
+
+// Khung chung. Máy tính: menu bên trái. Điện thoại: menu dưới đáy
+export default function AppLayout({ user, onLogout }) {
+  const { pathname } = useLocation();
+
+  return (
+    <div className="relative isolate grid h-dvh grid-cols-[1fr_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-ink text-white md:grid-cols-[15rem_minmax(0,1fr)]">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,#0b5c8a_0%,transparent_45%)]" />
+        <Rosette className="absolute -bottom-40 -left-40 hidden w-96 text-sky-300/30 md:block" />
+      </div>
+
+      <div className="px-5 py-4 md:px-6 md:py-7">
+        <Logo />
+      </div>
+
+      <Menu pathname={pathname} />
+
+      <UserBox user={user} onLogout={onLogout} />
+
+      <main className="col-span-2 row-start-2 min-h-0 overflow-hidden rounded-3xl bg-paper text-ink md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1 md:rounded-none md:rounded-l-[2.5rem]">
+        {/* key đổi theo trang để hiệu ứng chạy lại khi chuyển trang */}
+        <div key={pathname} className="h-full animate-rise">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Menu({ pathname }) {
+  const current = PAGES.findIndex((page) => page.path === pathname);
+
+  return (
+    <nav
+      style={{ '--current': current, '--count': PAGES.length }}
+      className="relative col-span-2 row-start-3 m-2 flex md:col-span-1 md:row-start-2 md:mx-4 md:my-2 md:flex-col"
+    >
+      {/* Nền sáng trượt tới trang đang mở: sang ngang trên điện thoại, lên xuống trên máy tính */}
+      <span
+        aria-hidden="true"
+        className="absolute h-full w-[calc(100%/var(--count))] translate-x-[calc(var(--current)*100%)] rounded-2xl bg-white/15 transition-transform duration-300 md:h-12 md:w-full md:translate-x-0 md:translate-y-[calc(var(--current)*100%)]"
+      />
+      {PAGES.map((page) => (
+        <NavLink
+          key={page.path}
+          to={page.path}
+          end
+          className="relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-sm text-white! focus-visible:outline-2 focus-visible:outline-white md:h-12 md:flex-none md:flex-row md:gap-3 md:px-4 md:text-base"
+        >
+          <span aria-hidden="true" className="text-lg">
+            {page.icon}
+          </span>
+          {page.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function UserBox({ user, onLogout }) {
+  const [loading, setLoading] = useState(false);
+  const { message } = App.useApp();
+
+  async function logout() {
+    setLoading(true);
+    try {
+      await api('/auth/logout', { method: 'POST' });
+      onLogout();
+    } catch (err) {
+      message.error(err.message);
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="col-start-2 row-start-1 flex items-center gap-3 px-5 md:col-start-1 md:row-start-3 md:px-6 md:py-6">
+      <span
+        aria-hidden="true"
+        className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold md:flex"
+      >
+        {user.name.at(0).toUpperCase()}
+      </span>
+      <span className="hidden min-w-0 flex-1 truncate md:block" title={user.email}>
+        {user.name}
+      </span>
+      <Button
+        type="text"
+        aria-label="Đăng xuất"
+        title="Đăng xuất"
+        icon={<LogoutOutlined />}
+        loading={loading}
+        onClick={logout}
+        className="text-white! hover:bg-white/15!"
+      />
+    </div>
+  );
+}

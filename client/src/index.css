@@ -1,0 +1,73 @@
+/* Thứ tự ưu tiên tăng dần: class của Tailwind luôn đè được kiểu của Ant Design */
+@layer theme, base, antd, components, utilities;
+
+@import 'tailwindcss';
+
+/* Màn hình đủ cao thì mới hiện các phần phụ, để trang luôn vừa một màn hình */
+@custom-variant roomy (@media (min-height: 40rem));
+@custom-variant tall (@media (min-height: 47rem));
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  /* Màu lấy từ tiền Việt Nam: xanh tờ 500 nghìn, hồng tờ 50 nghìn, vàng tờ 10 nghìn.
+     Đã kiểm tra để người mù màu vẫn phân biệt được trên biểu đồ */
+  --color-ink: #06263a;
+  --color-note: #006fa6;
+  --color-partner: #ee6f98;
+  --color-gold: #c98500;
+  --color-paper: #f3f7fa;
+
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-grow: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-turn: turn 120s linear infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-6px);
+    }
+    75% {
+      transform: translateX(6px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+
+/* Tôn trọng người dùng đã tắt hiệu ứng chuyển động trong máy.
+   Bỏ qua thành phần Ant Design: chúng tự tắt nhờ token motion trong main.jsx,
+   ép bằng CSS sẽ làm menu hiện sai vị trí */
+@media (prefers-reduced-motion: reduce) {
+  :not([class*='ant-']) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

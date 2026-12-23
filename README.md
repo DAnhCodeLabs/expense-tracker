@@ -1,0 +1,96 @@
+# Quản lý chi tiêu cá nhân và cặp đôi
+
+Ứng dụng web ghi lại thu chi hằng ngày. Dùng một mình với ví cá nhân, và khi có đôi thì mở thêm ví chung để biết ai đã trả gì, ai cần gửi ai bao nhiêu.
+
+![Trang đăng nhập](docs/dang-nhap.png)
+
+| Danh mục trên máy tính | Trên điện thoại |
+|---|---|
+| ![Trang danh mục](docs/danh-muc.png) | <img src="docs/dien-thoai.png" alt="Trang danh mục trên điện thoại" width="220"> |
+
+## Tính năng
+
+**Đã có**
+
+- Đăng ký, đăng nhập, đăng xuất
+- Ví cá nhân và 10 danh mục có sẵn khi tạo tài khoản
+- Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
+- Giao diện tiếng Việt, dùng được trên máy tính, máy tính bảng và điện thoại
+
+**Đang làm**
+
+- [ ] Ghi khoản thu và chi, lọc, tìm kiếm, xuất CSV
+- [ ] Ngân sách theo danh mục, cảnh báo ở mức 80% và 100%
+- [ ] Tổng quan và biểu đồ
+- [ ] Ví đôi: kết nối bằng mã mời, chia tiền 50/50, ghi nhận thanh toán
+
+## Công nghệ
+
+| Phần | Dùng |
+|---|---|
+| Giao diện | React, Ant Design, Tailwind CSS, Vite |
+| Máy chủ | Node.js, Express, Zod |
+| Cơ sở dữ liệu | MongoDB, Mongoose |
+| Kiểm thử | Node test runner, Supertest, Playwright |
+
+## Chạy trên máy
+
+Cần có [Node.js](https://nodejs.org) 22.12 trở lên và [MongoDB](https://www.mongodb.com/try/download/community) Community Server. Lệnh `mongod` phải chạy được trong terminal; nếu không, đặt đường dẫn của nó vào biến môi trường `MONGOD_PATH`.
+
+1. Tải mã nguồn và cài thư viện:
+
+   ```bash
+   git clone https://github.com/DAnhCodeLabs/expense-tracker.git
+   cd expense-tracker
+   npm install
+   ```
+
+2. Sao chép `server/.env.example` thành `server/.env`, rồi thay `JWT_SECRET` bằng một chuỗi ngẫu nhiên. Tạo chuỗi bằng lệnh:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+3. Chạy cả MongoDB, máy chủ và giao diện:
+
+   ```bash
+   npm run dev
+   ```
+
+Mở http://localhost:5173. Dữ liệu MongoDB nằm trong thư mục `.local/db` của dự án.
+
+## Kiểm thử
+
+Mở terminal thứ hai trong khi `npm run dev` đang chạy:
+
+```bash
+npm test
+```
+
+Lệnh này chạy 137 test cho API, model và giao diện. Test chạy trên chính database của ứng dụng: sao lưu trước, chỉ xóa những gì test đã tạo, rồi đối chiếu để chắc chắn dữ liệu không đổi.
+
+Phần test giao diện hiện cần Windows và trình duyệt Edge. Trên hệ điều hành khác, chạy riêng phần máy chủ bằng `npm run test:server`.
+
+## Cấu trúc
+
+```text
+client/
+├── src/auth/         Trang đăng nhập, đăng ký
+├── src/categories/   Trang danh mục
+└── tests/            Test trên trình duyệt
+server/
+├── models/           Khai báo dữ liệu
+├── routes/           Các API
+├── tests/            Test API và model
+├── auth.js           Kiểm tra đăng nhập
+└── wallet.js         Tạo ví, kiểm tra thành viên của ví
+```
+
+Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API: [THIET-KE.md](THIET-KE.md).
+
+## Vài điểm kỹ thuật
+
+- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử trong 15 phút.
+- **Phân quyền:** API danh mục luôn kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
+- **Ràng buộc ở database:** mỗi người một ví cá nhân, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
+- **Dễ tiếp cận:** dùng được bằng bàn phím, tôn trọng cài đặt giảm chuyển động, màu biểu đồ phân biệt được với người mù màu.

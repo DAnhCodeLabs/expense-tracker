@@ -1,0 +1,4 @@
+{
+  // Không để VS Code tự tải file gợi ý code về ổ C
+  "js/ts.tsserver.automaticTypeAcquisition.enabled": false
+}
