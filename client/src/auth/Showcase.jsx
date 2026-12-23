@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Segmented } from 'antd';
 import { BellFilled, HeartFilled } from '@ant-design/icons';
 import { Logo, Rosette } from '../Brand.jsx';
+import { formatMoney } from '../format.js';
 
 const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
@@ -39,7 +40,6 @@ const OPTIONS = [
 ];
 
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
-const formatMoney = (thousands) => `${(thousands * 1000).toLocaleString('vi-VN')}đ`;
 
 // Bản xem trước của ứng dụng, tự chuyển qua lại giữa ví cá nhân và ví đôi
 export default function Showcase() {
@@ -87,7 +87,7 @@ export default function Showcase() {
             <Segmented block options={OPTIONS} value={wallet} onChange={choose} />
             <div key={wallet} className="mt-4 animate-rise">
               <p className="text-sm text-ink/70">{title}</p>
-              <p className="text-3xl font-semibold">{formatMoney(total)}</p>
+              <p className="text-3xl font-semibold">{formatMoney(total * 1000)}</p>
             </div>
             <WeekChart series={series} />
             <Legend series={series} />
@@ -137,7 +137,7 @@ function Legend({ series }) {
             <span className={`size-2.5 rounded-full ${item.color}`} />
             {item.name}
           </p>
-          <p className="font-semibold">{formatMoney(sum(item.days))}</p>
+          <p className="font-semibold">{formatMoney(sum(item.days) * 1000)}</p>
         </li>
       ))}
     </ul>

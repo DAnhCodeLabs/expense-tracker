@@ -4,6 +4,8 @@
 
 ![Trang đăng nhập](docs/dang-nhap.png)
 
+![Trang giao dịch](docs/giao-dich.png)
+
 | Danh mục trên máy tính | Trên điện thoại |
 |---|---|
 | ![Trang danh mục](docs/danh-muc.png) | <img src="docs/dien-thoai.png" alt="Trang danh mục trên điện thoại" width="220"> |
@@ -15,11 +17,11 @@
 - Đăng ký, đăng nhập, đăng xuất
 - Ví cá nhân và 10 danh mục có sẵn khi tạo tài khoản
 - Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
+- Giao dịch: ghi khoản thu và chi, xem theo tháng, lọc, tìm trong ghi chú, tải file Excel
 - Giao diện tiếng Việt, dùng được trên máy tính, máy tính bảng và điện thoại
 
 **Đang làm**
 
-- [ ] Ghi khoản thu và chi, lọc, tìm kiếm, xuất CSV
 - [ ] Ngân sách theo danh mục, cảnh báo ở mức 80% và 100%
 - [ ] Tổng quan và biểu đồ
 - [ ] Ví đôi: kết nối bằng mã mời, chia tiền 50/50, ghi nhận thanh toán
@@ -67,7 +69,7 @@ Mở terminal thứ hai trong khi `npm run dev` đang chạy:
 npm test
 ```
 
-Lệnh này chạy 137 test cho API, model và giao diện. Test chạy trên chính database của ứng dụng: sao lưu trước, chỉ xóa những gì test đã tạo, rồi đối chiếu để chắc chắn dữ liệu không đổi.
+Lệnh này chạy toàn bộ test cho API, model và giao diện. Test chạy trên chính database của ứng dụng: sao lưu trước, chỉ xóa những gì test đã tạo, rồi đối chiếu để chắc chắn dữ liệu không đổi.
 
 Muốn nhìn tận mắt trình duyệt tự thao tác, dùng `npm run test:xem`.
 
@@ -79,12 +81,14 @@ Phần test giao diện hiện cần Windows và trình duyệt Brave hoặc Edg
 client/
 ├── src/auth/         Trang đăng nhập, đăng ký
 ├── src/categories/   Trang danh mục
+├── src/transactions/ Trang giao dịch
 └── tests/            Test trên trình duyệt
 server/
 ├── models/           Khai báo dữ liệu
 ├── routes/           Các API
 ├── tests/            Test API và model
 ├── auth.js           Kiểm tra đăng nhập
+├── excel.js          Tạo file Excel
 └── wallet.js         Tạo ví, kiểm tra thành viên của ví
 ```
 
@@ -93,6 +97,6 @@ Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API:
 ## Vài điểm kỹ thuật
 
 - **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử trong 15 phút.
-- **Phân quyền:** API danh mục luôn kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
+- **Phân quyền:** API danh mục và giao dịch luôn kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
 - **Ràng buộc ở database:** mỗi người một ví cá nhân, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
 - **Dễ tiếp cận:** dùng được bằng bàn phím, tôn trọng cài đặt giảm chuyển động, màu biểu đồ phân biệt được với người mù màu.

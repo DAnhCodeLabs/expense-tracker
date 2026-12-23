@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import Category from '../../server/models/Category.js';
 import Transaction from '../../server/models/Transaction.js';
-import { expectNoScroll, test, useDatabase } from './helpers.js';
+import { expectCentered, expectNoScroll, test, useDatabase } from './helpers.js';
 
 const data = useDatabase();
 
@@ -148,11 +148,27 @@ test('chỉ dùng bàn phím vẫn thêm được', async ({ page }) => {
   await expect(tile(page, 'Thú cưng')).toBeVisible();
 });
 
+test('nhấn Enter hai lần liền chỉ gửi một yêu cầu', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/categories', async (route) => {
+    requests += 1;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await open(page);
+  await tile(page, 'Thêm').click();
+  await dialog(page).getByLabel('Tên').fill('Một lần');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(tile(page, 'Một lần')).toBeVisible();
+  expect(requests).toBe(1);
+});
+
 test('bấm Thêm liên tiếp chỉ gửi một yêu cầu', async ({ page }) => {
   let requests = 0;
   await page.route('**/api/categories', async (route) => {
     requests += 1;
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     await route.continue();
   });
   await open(page);
@@ -168,6 +184,9 @@ test('người tắt hiệu ứng vẫn mở được menu', async ({ page }) =>
   await open(page);
   await choose(page, 'Khác', 'Ẩn');
   await expect(tile(page, 'Khác')).toHaveCount(0);
+
+  await tile(page, 'Thêm').click();
+  await expect(dialog(page).getByLabel('Tên')).toBeFocused();
 });
 
 test('tải danh sách bị lỗi thì có nút tải lại', async ({ page }) => {
@@ -225,14 +244,20 @@ for (const [width, height] of sizes) {
     await expectNoScroll(page, 'danh sách');
     await expect(tile(page, 'Thêm')).toBeInViewport({ ratio: 1 });
 
-    const main = await page.getByRole('main').boundingBox();
-    const list = await page.getByRole('main').getByRole('list').boundingBox();
-    expect(Math.abs(list.x + list.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(1);
+    await expectCentered(page, page.getByRole('main').getByRole('list'));
 
     await tile(page, 'Thêm').click();
     await expect(dialog(page).getByText('Thêm danh mục')).toBeInViewport({ ratio: 1 });
     await expect(dialog(page).getByRole('button', { name: 'Thêm' })).toBeInViewport({ ratio: 1 });
     await expectNoScroll(page, 'hộp thoại');
+    await expectCentered(page, dialog(page));
+    await dialog(page).getByRole('button', { name: 'Hủy' }).click();
+    await expect(dialog(page)).toBeHidden();
+
+    await choose(page, 'Khác', 'Xóa');
+    await expectCentered(page, dialog(page));
+    await dialog(page).getByRole('button', { name: 'Xóa' }).click();
+    await expectCentered(page, page.locator('.ant-message-notice', { hasText: 'Đã xóa "Khác"' }));
   });
 }
 

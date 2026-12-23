@@ -1,5 +1,5 @@
 // Gọi API của server. Khi có lỗi, ném ra Error với thông báo tiếng Việt để hiện cho người dùng
-export async function api(path, { method = 'GET', body } = {}) {
+async function request(path, { method = 'GET', body } = {}) {
   let res;
   try {
     res = await fetch(`/api${path}`, {
@@ -10,16 +10,37 @@ export async function api(path, { method = 'GET', body } = {}) {
   } catch {
     throw new Error('Không có kết nối mạng. Hãy kiểm tra rồi thử lại');
   }
+  if (res.ok) return res;
 
   // Phiên đăng nhập hết hạn khi đang dùng: tải lại trang để về màn hình đăng nhập
   if (res.status === 401 && !path.startsWith('/auth/')) window.location.reload();
 
-  // Đăng xuất không trả về gì, nên không phải lúc nào cũng đọc được JSON
   const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const error = new Error(data?.message ?? 'Máy chủ gặp lỗi. Hãy thử lại sau');
-    error.status = res.status;
-    throw error;
-  }
-  return data;
+  const error = new Error(data?.message ?? 'Máy chủ gặp lỗi. Hãy thử lại sau');
+  error.status = res.status;
+  throw error;
+}
+
+export async function api(path, options) {
+  const res = await request(path, options);
+  // 204: thành công nhưng không có nội dung, ví dụ xóa, đăng xuất
+  return res.status === 204 ? null : res.json();
+}
+
+// Tải file về máy
+export async function download(path, fileName) {
+  const res = await request(path);
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+// Ví cá nhân và các danh mục trong đó, kể cả danh mục đang ẩn
+export async function loadCategories() {
+  const wallets = await api('/wallets');
+  const { id: walletId } = wallets.find((wallet) => wallet.type === 'personal');
+  return { walletId, categories: await api(`/categories?walletId=${walletId}`) };
 }

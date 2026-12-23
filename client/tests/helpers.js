@@ -35,3 +35,13 @@ export async function expectNoScroll(page, state) {
   });
   expect(extra, state).toEqual({ ngang: 0, doc: 0 });
 }
+
+// Phần tử nằm giữa vùng nội dung theo chiều ngang, không tính menu bên trái
+export async function expectCentered(page, locator) {
+  const main = await page.getByRole('main').boundingBox();
+  // Thử lại vài lần vì hộp thoại có thể đang chạy hiệu ứng mở
+  await expect(async () => {
+    const box = await locator.boundingBox();
+    expect(Math.abs(box.x + box.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 5000 });
+}

@@ -54,7 +54,7 @@ Về chi tiêu chung: [ninidas/cowallet](https://github.com/ninidas/cowallet) (A
 4. Danh mục có sẵn, và tự tạo thêm được
 5. Đặt ngân sách tháng cho từng danh mục, cảnh báo khi đạt 80% và 100%
 6. Tổng quan: tổng thu, tổng chi, chênh lệch, biểu đồ
-7. Xuất CSV
+7. Tải Excel
 8. Kết nối người yêu bằng mã mời, rời ví đôi
 9. Tính ai cần gửi ai bao nhiêu, ghi nhận đã thanh toán
 
@@ -68,7 +68,7 @@ flowchart LR
   U([Người dùng]) --> C[Giao dịch]
   U --> D[Danh mục]
   U --> E[Ngân sách]
-  U --> F[Tổng quan, xuất CSV]
+  U --> F[Tổng quan, tải Excel]
   U --> G[Kết nối người yêu]
   P([Thành viên ví đôi]) --> H[Xem khoản chi chung]
   P --> I[Thanh toán]
@@ -96,7 +96,7 @@ Thành viên ví đôi cũng là người dùng, nên vẫn có đủ các chứ
 | Mã | Quy tắc |
 |---|---|
 | QT8 | Số tiền là số nguyên dương, đơn vị đồng. Thu hay chi do `type` quyết định, không dùng số âm |
-| QT9 | Mỗi giao dịch thuộc đúng một danh mục. Ví và `type` của giao dịch lấy theo danh mục đó |
+| QT9 | Mỗi giao dịch thuộc đúng một danh mục. Ví và `type` của giao dịch lấy theo danh mục đó. Không ghi cho ngày tương lai, số tiền tối đa 999.999.999.999đ |
 | QT10 | Mỗi ví có danh mục riêng. Tạo sẵn danh mục chi: Ăn uống, Đi lại, Nhà ở, Học tập, Giải trí, Sức khỏe, Khác. Ví cá nhân có thêm danh mục thu: Lương, Trợ cấp, Thu khác |
 | QT11 | Ví đôi chỉ có danh mục chi |
 | QT12 | Danh mục đã có giao dịch thì không xóa, chỉ ẩn, để báo cáo cũ vẫn đúng. Danh mục ẩn không chọn được khi ghi giao dịch mới |
@@ -227,7 +227,7 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | POST | `/transactions` | Thêm |
 | PUT | `/transactions/:id` | Sửa |
 | DELETE | `/transactions/:id` | Xóa |
-| GET | `/transactions/export?walletId=&month=` | Tải CSV |
+| GET | `/transactions/export?walletId=&month=` | Tải file Excel |
 | GET | `/budgets?walletId=&month=` | Ngân sách kèm số đã chi |
 | PUT | `/budgets` | Đặt hoặc cập nhật |
 | DELETE | `/budgets/:id` | Bỏ ngân sách |
@@ -252,9 +252,9 @@ sequenceDiagram
   A->>A: Kiểm tra cookie và dữ liệu
   A->>D: Tìm danh mục, kiểm tra người dùng có trong ví của danh mục
   A->>D: Lưu giao dịch
-  A->>D: Tính tổng chi của danh mục trong tháng
-  A-->>R: 201, giao dịch và mức dùng ngân sách
-  R-->>U: Cập nhật danh sách, cảnh báo nếu từ 80%
+  A-->>R: 201, giao dịch vừa ghi
+  R->>A: Tải lại danh sách và tổng của tháng
+  R-->>U: Hiện khoản mới, tổng tháng đổi theo
 ```
 
 ## 9. Màn hình
@@ -302,7 +302,7 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 
 - [x] Bước 3: Đăng ký, đăng nhập
 - [x] Bước 4: Danh mục
-- [ ] Bước 5: Giao dịch
+- [x] Bước 5: Giao dịch
 - [ ] Bước 6: Ngân sách (nhớ xóa ngân sách của danh mục khi danh mục bị xóa)
 - [ ] Bước 7: Tổng quan, biểu đồ
 

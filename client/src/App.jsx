@@ -8,6 +8,7 @@ import Login from './auth/Login.jsx';
 import Register from './auth/Register.jsx';
 import Categories from './categories/Categories.jsx';
 import Home from './Home.jsx';
+import Transactions from './transactions/Transactions.jsx';
 
 export default function App() {
   // undefined: chưa biết, null: chưa đăng nhập
@@ -37,6 +38,7 @@ export default function App() {
       {user ? (
         <Route element={<AppLayout user={user} onLogout={() => setUser(null)} />}>
           <Route path="/" element={<Home user={user} />} />
+          <Route path="/transactions" element={<Transactions />} />
           <Route path="/categories" element={<Categories />} />
         </Route>
       ) : (

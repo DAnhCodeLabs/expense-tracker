@@ -6,6 +6,7 @@ import { ZodError } from 'zod';
 import { requireLogin } from './auth.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
+import transactionRoutes from './routes/transactions.js';
 import walletRoutes from './routes/wallets.js';
 
 export const app = express();
@@ -25,6 +26,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/wallets', requireLogin, walletRoutes);
 app.use('/api/categories', requireLogin, categoryRoutes);
+app.use('/api/transactions', requireLogin, transactionRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Không tìm thấy API này' });

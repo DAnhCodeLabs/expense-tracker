@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { App, Button } from 'antd';
-import { AppstoreOutlined, HomeOutlined, LogoutOutlined } from '@ant-design/icons';
+import {
+  AppstoreOutlined,
+  HomeOutlined,
+  LogoutOutlined,
+  SwapOutlined,
+} from '@ant-design/icons';
 import { api } from './api.js';
 import { Logo, Rosette } from './Brand.jsx';
 
 const PAGES = [
   { path: '/', label: 'Tổng quan', icon: <HomeOutlined /> },
+  { path: '/transactions', label: 'Giao dịch', icon: <SwapOutlined /> },
   { path: '/categories', label: 'Danh mục', icon: <AppstoreOutlined /> },
 ];
 
@@ -15,7 +21,7 @@ export default function AppLayout({ user, onLogout }) {
   const { pathname } = useLocation();
 
   return (
-    <div className="relative isolate grid h-dvh grid-cols-[1fr_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-ink text-white md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="relative isolate grid h-dvh grid-cols-[1fr_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-ink text-white md:grid-cols-[var(--sidebar)_minmax(0,1fr)]">
       <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,#0b5c8a_0%,transparent_45%)]" />
         <Rosette className="absolute -bottom-40 -left-40 hidden w-96 text-sky-300/30 md:block" />

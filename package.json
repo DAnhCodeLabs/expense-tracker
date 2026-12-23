@@ -24,6 +24,7 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
+    "write-excel-file": "^4.1.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -35,9 +36,11 @@
     "@vitejs/plugin-react": "^6.4.0",
     "antd": "^6.7.4",
     "concurrently": "^9.2.1",
+    "dayjs": "^1.11.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
+    "read-excel-file": "^9.3.32",
     "recharts": "^3.11.3",
     "supertest": "^7.3.2",
     "tailwindcss": "^4.3.5",

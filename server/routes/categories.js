@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import Category, { VIETNAMESE } from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
-import { findMyWallet } from '../wallet.js';
+import { findMyCategory, findMyWallet } from '../wallet.js';
 
 const name = z
   .string('Hãy nhập tên danh mục')
@@ -73,12 +73,6 @@ router.delete('/:id', async (req, res) => {
   await Category.deleteOne({ _id });
   res.status(204).end();
 });
-
-async function findMyCategory(id, userId) {
-  const category = await Category.findById(id);
-  if (!category || !(await findMyWallet(category.walletId, userId))) return null;
-  return category;
-}
 
 function findDuplicate({ _id, walletId, type, name }) {
   return Category.findOne({ _id: { $ne: _id }, walletId, type, name }).collation(VIETNAMESE);

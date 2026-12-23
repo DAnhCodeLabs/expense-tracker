@@ -4,10 +4,14 @@ import { BrowserRouter } from 'react-router-dom';
 import { StyleProvider } from '@ant-design/cssinjs';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
+import dayjs from 'dayjs';
+import 'dayjs/locale/vi';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import App from './App.jsx';
 import './index.css';
+
+dayjs.locale('vi');
 
 const theme = {
   token: {

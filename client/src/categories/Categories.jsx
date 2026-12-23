@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { App, Button, Dropdown, Result, Segmented, Skeleton } from 'antd';
 import {
   DeleteOutlined,
@@ -8,7 +7,8 @@ import {
   EyeOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { api } from '../api.js';
+import { api, loadCategories } from '../api.js';
+import { withTransition } from '../transition.js';
 import CategoryForm from './CategoryForm.jsx';
 import { CategoryIcon } from './icons.jsx';
 
@@ -28,10 +28,9 @@ export default function Categories() {
   async function load() {
     setLoadError('');
     try {
-      const wallets = await api('/wallets');
-      const { id } = wallets.find((wallet) => wallet.type === 'personal');
-      setWalletId(id);
-      setCategories(await api(`/categories?walletId=${id}`));
+      const loaded = await loadCategories();
+      setWalletId(loaded.walletId);
+      setCategories(loaded.categories);
     } catch (err) {
       setLoadError(err.message);
     }
@@ -251,11 +250,4 @@ function LoadingGrid() {
       ))}
     </div>
   );
-}
-
-// Các ô tự trượt tới chỗ mới khi thêm, ẩn, xóa. Trình duyệt không hỗ trợ thì đổi ngay
-function withTransition(change) {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduced) return change();
-  document.startViewTransition(() => flushSync(change));
 }

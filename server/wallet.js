@@ -31,3 +31,10 @@ export async function createPersonalWallet(userId) {
 export function findMyWallet(walletId, userId) {
   return Wallet.findOne({ _id: walletId, members: userId });
 }
+
+// Trả về danh mục nếu nó nằm trong ví của người dùng, ngược lại là null
+export async function findMyCategory(id, userId) {
+  const category = await Category.findById(id);
+  if (!category || !(await findMyWallet(category.walletId, userId))) return null;
+  return category;
+}
