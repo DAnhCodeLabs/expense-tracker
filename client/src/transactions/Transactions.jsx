@@ -238,7 +238,7 @@ function Filters({ filter, categories = [], onChange, onExport }) {
     .map((category) => ({ value: category.id, label: category.name }));
 
   return (
-    <div className="flex shrink-0 flex-wrap gap-2">
+    <div className="flex shrink-0 flex-wrap gap-x-2 gap-y-1">
       <Segmented
         block
         value={filter.type}
@@ -246,11 +246,23 @@ function Filters({ filter, categories = [], onChange, onExport }) {
         onChange={(type) => onChange({ type, categoryId: null })}
         options={[
           { value: '', label: 'Tất cả' },
-          { value: 'expense', label: 'Khoản chi' },
-          { value: 'income', label: 'Khoản thu' },
+          { value: 'expense', label: 'Chi' },
+          { value: 'income', label: 'Thu' },
         ]}
-        className="w-full lg:w-72"
+        className="min-w-0 flex-1 max-[23rem]:[&_.ant-segmented-item-label]:px-1 lg:w-56 lg:flex-none"
       />
+      <Button
+        aria-label="Tải Excel"
+        title="Tải các giao dịch của tháng này về file Excel"
+        icon={<FileExcelOutlined className="text-emerald-700" />}
+        disabled={categories.length === 0}
+        onClick={onExport}
+        className="lg:order-last"
+      >
+        Tải Excel
+      </Button>
+      {/* Dưới cỡ máy tính: ngắt xuống hàng thứ hai */}
+      <div className="basis-full lg:hidden" />
       <Select
         allowClear
         aria-label="Lọc theo danh mục"
@@ -269,13 +281,6 @@ function Filters({ filter, categories = [], onChange, onExport }) {
         maxLength={50}
         onChange={(event) => setText(event.target.value)}
         className="min-w-0 flex-1"
-      />
-      <Button
-        aria-label="Tải Excel"
-        title="Tải Excel của cả tháng"
-        icon={<FileExcelOutlined />}
-        disabled={categories.length === 0}
-        onClick={onExport}
       />
     </div>
   );

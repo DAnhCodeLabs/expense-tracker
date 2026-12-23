@@ -23,6 +23,7 @@ const list = (page) => page.getByRole('region', { name: 'Danh sách giao dịch'
 const card = (page) => page.getByRole('region', { name: 'Tổng kết tháng' });
 const row = (page, text) => list(page).getByRole('button', { name: text });
 const form = (page) => page.getByRole('dialog', { name: /Ghi khoản mới|Sửa giao dịch/ });
+const filterBy = (page, name) => page.locator('main .ant-segmented').getByText(name, { exact: true }).click();
 const amount = (page) => form(page).getByLabel('Số tiền');
 
 // Tạo sẵn giao dịch trong database: [tên danh mục, số tiền, ghi chú, ngày]
@@ -203,11 +204,11 @@ test('lọc theo loại, danh mục, ghi chú, rồi bỏ lọc', async ({ page 
   await open(page);
   await expect(list(page).getByRole('listitem')).toHaveCount(3);
 
-  await page.getByText('Khoản thu').click();
+  await filterBy(page, 'Thu');
   await expect(list(page).getByRole('listitem')).toHaveCount(1);
   await expect(card(page)).toContainText('140.000đ');
 
-  await page.getByText('Tất cả').click();
+  await filterBy(page, 'Tất cả');
   await page.getByLabel('Lọc theo danh mục').click();
   await page.locator('.ant-select-item-option[title="Giải trí"]').click();
   await expect(list(page).getByRole('listitem')).toHaveCount(1);
@@ -231,8 +232,8 @@ test('đổi bộ lọc liên tiếp: kết quả về trễ của lần trướ
     await route.continue();
   });
   const slow = page.waitForResponse('**/api/transactions?*type=expense*');
-  await page.getByText('Khoản chi').click();
-  await page.getByText('Khoản thu').click();
+  await filterBy(page, 'Chi');
+  await filterBy(page, 'Thu');
   await expect(row(page, 'Lương tháng')).toBeVisible();
   await expect(list(page).getByText('Phở sáng')).toHaveCount(0);
   await slow;
@@ -392,6 +393,15 @@ for (const [width, height] of sizes) {
     expect(problems).toEqual({ outside: 0, overlapping: 0 });
 
     await expectCentered(page, page.getByRole('button', { name: 'Ghi khoản mới' }));
+    await expect(page.getByRole('main').getByText('Tải Excel')).toBeInViewport({ ratio: 1 });
+    const search = await page.getByLabel('Tìm trong ghi chú').boundingBox();
+    expect(search.width).toBeGreaterThan(100);
+    const cutLabels = await page
+      .locator('main .ant-segmented-item-label')
+      .evaluateAll((labels) =>
+        labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent),
+      );
+    expect(cutLabels).toEqual([]);
 
     await openForm(page);
     await expect(form(page).getByText('Ghi khoản mới')).toBeInViewport({ ratio: 1 });

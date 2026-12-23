@@ -53,7 +53,7 @@ Về chi tiêu chung: [ninidas/cowallet](https://github.com/ninidas/cowallet) (A
 3. Lọc theo tháng, loại, danh mục, từ khóa; có phân trang
 4. Danh mục có sẵn, và tự tạo thêm được
 5. Đặt ngân sách tháng cho từng danh mục, cảnh báo khi đạt 80% và 100%
-6. Tổng quan: tổng thu, tổng chi, chênh lệch, biểu đồ
+6. Tổng quan: số dư hiện có, tổng thu, tổng chi, chênh lệch, biểu đồ
 7. Tải Excel
 8. Kết nối người yêu bằng mã mời, rời ví đôi
 9. Tính ai cần gửi ai bao nhiêu, ghi nhận đã thanh toán
@@ -108,9 +108,11 @@ Thành viên ví đôi cũng là người dùng, nên vẫn có đủ các chứ
 |---|---|
 | QT14 | Ngân sách chỉ đặt cho danh mục chi. Mỗi danh mục có tối đa một ngân sách mỗi tháng |
 | QT15 | Từ 80% ngân sách: cảnh báo. Từ 100%: báo vượt. Chỉ cảnh báo, không chặn ghi chi |
-| QT16 | Chênh lệch tháng của ví cá nhân = tổng thu trừ tổng chi trong tháng |
+| QT16 | Chênh lệch tháng của ví cá nhân = tổng thu trừ tổng chi trong tháng. Âm thì vẫn cho ghi, chỉ báo "Chi vượt thu" |
 | QT17 | Trong ví đôi, người ghi giao dịch là người đã trả. Mọi khoản chia đôi 50/50 |
 | QT18 | Số tiền cần gửi luôn được tính từ giao dịch và thanh toán, không lưu lại. Ứng dụng chỉ ghi nhận, không chuyển tiền thật |
+| QT19 | Số dư hiện có của ví cá nhân = số tiền ban đầu + mọi khoản thu - mọi khoản chi, cộng dồn qua các tháng. Luôn được tính, không lưu lại. Âm thì cảnh báo: có thể đang nợ hoặc ghi thiếu khoản thu |
+| QT20 | Số tiền ban đầu do người dùng tự nhập và sửa được, là số nguyên từ 0đ, chưa nhập thì tính là 0đ. Ví đôi không có |
 
 **Cách tính chia tiền**
 
@@ -135,7 +137,9 @@ flowchart LR
   S --> DB[(MongoDB)]
 ```
 
-Khi chạy thật, Express phục vụ luôn bản build của React. Giao diện và API cùng một địa chỉ, nên cookie hoạt động đơn giản và không cần cấu hình CORS.
+Giao diện và API luôn cùng một địa chỉ, nên cookie hoạt động đơn giản và không cần cấu hình CORS. Khi lập trình, Vite chuyển các lời gọi `/api` sang Express. Khi triển khai (bước 11), Express sẽ phục vụ luôn bản build của React.
+
+Mỗi file trong `routes` là một nhóm API. Phần dùng chung nằm ở `auth.js` (đăng nhập), `wallet.js` (kiểm tra thành viên của ví) và `excel.js` (tạo file Excel).
 
 ## 7. Cơ sở dữ liệu
 
@@ -159,6 +163,7 @@ erDiagram
     string type "personal hoặc couple"
     ObjectId[] members
     string inviteCode "chỉ có khi đang chờ người kia"
+    int openingBalance "số tiền ban đầu, thêm ở bước 7"
   }
   CATEGORY {
     ObjectId _id
@@ -207,37 +212,42 @@ erDiagram
 
 ## 8. API
 
-Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập.
+Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; các API từ bước 5 trở về trước đã có.
 
-| Phương thức | Đường dẫn | Công dụng |
-|---|---|---|
-| POST | `/auth/register` | Đăng ký, tạo ví cá nhân và danh mục có sẵn |
-| POST | `/auth/login` | Đăng nhập |
-| POST | `/auth/logout` | Đăng xuất |
-| GET | `/auth/me` | Thông tin người đang đăng nhập |
-| GET | `/wallets` | Các ví của tôi |
-| POST | `/wallets` | Tạo ví đôi, nhận mã mời |
-| POST | `/wallets/join` | Nhập mã mời để vào ví đôi |
-| POST | `/wallets/:id/leave` | Rời ví đôi |
-| GET | `/categories?walletId=` | Danh sách danh mục |
-| POST | `/categories` | Thêm |
-| PUT | `/categories/:id` | Đổi tên, biểu tượng, ẩn/hiện |
-| DELETE | `/categories/:id` | Xóa nếu chưa có giao dịch |
-| GET | `/transactions?walletId=&month=&type=&categoryId=&q=&page=` | Danh sách có lọc và phân trang |
-| POST | `/transactions` | Thêm |
-| PUT | `/transactions/:id` | Sửa |
-| DELETE | `/transactions/:id` | Xóa |
-| GET | `/transactions/export?walletId=&month=` | Tải file Excel |
-| GET | `/budgets?walletId=&month=` | Ngân sách kèm số đã chi |
-| PUT | `/budgets` | Đặt hoặc cập nhật |
-| DELETE | `/budgets/:id` | Bỏ ngân sách |
-| GET | `/stats/summary?walletId=&month=` | Tổng thu, chi, chi theo danh mục, theo người |
-| GET | `/stats/trend?walletId=&months=6` | Thu và chi từng tháng |
-| GET | `/settlements?walletId=` | Ai cần gửi ai bao nhiêu, và lịch sử thanh toán |
-| POST | `/settlements` | Ghi nhận mình đã gửi tiền |
-| DELETE | `/settlements/:id` | Xóa khoản mình ghi nhầm |
+| Phương thức | Đường dẫn | Công dụng | Bước |
+|---|---|---|---|
+| POST | `/auth/register` | Đăng ký, tạo ví cá nhân và danh mục có sẵn | 3 |
+| POST | `/auth/login` | Đăng nhập | 3 |
+| POST | `/auth/logout` | Đăng xuất | 3 |
+| GET | `/auth/me` | Thông tin người đang đăng nhập | 3 |
+| GET | `/wallets` | Các ví của tôi | 4 |
+| POST | `/wallets` | Tạo ví đôi, nhận mã mời | 8 |
+| PUT | `/wallets/:id` | Đặt số tiền ban đầu của ví cá nhân | 7 |
+| POST | `/wallets/join` | Nhập mã mời để vào ví đôi | 8 |
+| POST | `/wallets/:id/leave` | Rời ví đôi | 8 |
+| GET | `/categories?walletId=` | Danh sách danh mục | 4 |
+| POST | `/categories` | Thêm | 4 |
+| PUT | `/categories/:id` | Đổi tên, biểu tượng, ẩn/hiện | 4 |
+| DELETE | `/categories/:id` | Xóa nếu chưa có giao dịch | 4 |
+| GET | `/transactions?walletId=&month=&type=&categoryId=&q=&page=` | Danh sách có lọc và phân trang | 5 |
+| POST | `/transactions` | Thêm | 5 |
+| PUT | `/transactions/:id` | Sửa | 5 |
+| DELETE | `/transactions/:id` | Xóa | 5 |
+| GET | `/transactions/export?walletId=&month=` | Tải file Excel | 5 |
+| GET | `/budgets?walletId=&month=` | Ngân sách kèm số đã chi | 6 |
+| PUT | `/budgets` | Đặt hoặc cập nhật | 6 |
+| DELETE | `/budgets/:id` | Bỏ ngân sách | 6 |
+| GET | `/stats/summary?walletId=&month=` | Số dư hiện có, tổng thu, chi, chi theo danh mục, theo người | 7 |
+| GET | `/stats/trend?walletId=&months=6` | Thu và chi từng tháng | 7 |
+| GET | `/settlements?walletId=` | Ai cần gửi ai bao nhiêu, và lịch sử thanh toán | 9 |
+| POST | `/settlements` | Ghi nhận mình đã gửi tiền | 9 |
+| DELETE | `/settlements/:id` | Xóa khoản mình ghi nhầm | 9 |
 
 Lỗi trả về một dạng thống nhất: `{ "message": "..." }`, với mã HTTP 400, 401, 403, 404, 409 hoặc 429. Truy cập ví không phải của mình trả 404, để không lộ rằng ví đó tồn tại. Sửa giao dịch của người kia trong ví đôi trả 403.
+
+**Danh sách giao dịch** trả về 20 khoản mỗi trang. Tổng thu, chi là của cả tháng, không đổi theo bộ lọc. Tổng từng ngày tính trên mọi khoản tìm được, không chỉ của trang đang xem.
+
+**File Excel** gồm cả tháng, không theo bộ lọc: các cột Ngày, Danh mục, Ghi chú, Thu, Chi, rồi dòng Tổng cộng và Còn lại.
 
 ### Luồng thêm khoản chi
 
@@ -259,11 +269,11 @@ sequenceDiagram
 
 ## 9. Màn hình
 
-Trên đầu trang có nút chuyển **Cá nhân | Chúng mình**. Hai ví dùng chung các màn hình.
+Máy tính có menu bên trái, điện thoại có menu dưới đáy. Từ bước 8 có thêm nút chuyển **Cá nhân | Chúng mình**; hai ví dùng chung các màn hình.
 
 | Màn hình | Ví cá nhân | Ví đôi |
 |---|---|---|
-| Tổng quan | Thu, chi, chênh lệch, biểu đồ | Tổng chi, mỗi người trả bao nhiêu, biểu đồ |
+| Tổng quan | Số dư hiện có, thu, chi, chênh lệch, biểu đồ | Tổng chi, mỗi người trả bao nhiêu, biểu đồ |
 | Giao dịch | Có | Có, kèm tên người trả |
 | Ngân sách | Có | Có |
 | Danh mục | Có | Có |
@@ -283,13 +293,26 @@ Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn 
 
 ## 11. Kiểm thử
 
-Test tự động cho API, tập trung vào chỗ dễ sai:
+| Loại | Công cụ | Nằm ở |
+|---|---|---|
+| Model, API, file Excel | Node test runner, Supertest | `server/tests` |
+| Giao diện trên trình duyệt thật | Playwright với Brave hoặc Edge | `client/tests` |
 
-- Người ngoài không xem, sửa được dữ liệu trong ví; người yêu không thấy ví cá nhân của nhau
-- Không sửa, xóa được giao dịch của người kia
-- Mã mời không dùng được lần hai; rời ví thì mất quyền xem ngay
+`npm test` chạy trên chính database của ứng dụng: sao lưu trước, mỗi test chỉ xóa những gì nó đã tạo, chạy xong thì đối chiếu để chắc chắn dữ liệu không đổi.
+
+**Đã kiểm tra**
+
+- Người ngoài không xem, sửa được dữ liệu trong ví; không sửa, xóa được giao dịch của người kia
+- Giao dịch ngày đầu và cuối tháng, danh mục đã dùng không xóa được, danh mục ẩn không ghi mới được
+- Bấm hoặc nhấn Enter hai lần liền chỉ ghi một lần; kết quả về trễ không đè lên kết quả mới
+- Mất mạng, server lỗi, hết phiên đăng nhập
+- Vừa một màn hình, căn giữa, không tràn chữ ở nhiều cỡ từ 320px đến 1920px; dùng được bằng bàn phím và khi tắt hiệu ứng
+
+**Cần kiểm tra ở các bước sau**
+
+- Ngưỡng 80% và 100% của ngân sách; số dư hiện có khi sửa, xóa khoản cũ
+- Mã mời không dùng được lần hai; rời ví thì mất quyền xem ngay; người yêu không thấy ví cá nhân của nhau
 - Tính đúng số tiền cần gửi, kể cả sau khi thanh toán và khi số tiền lẻ
-- Giao dịch ngày cuối tháng, ngưỡng 80% và 100%, danh mục đã dùng không xóa được
 
 ## 12. Lộ trình
 
@@ -304,7 +327,7 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 - [x] Bước 4: Danh mục
 - [x] Bước 5: Giao dịch
 - [ ] Bước 6: Ngân sách (nhớ xóa ngân sách của danh mục khi danh mục bị xóa)
-- [ ] Bước 7: Tổng quan, biểu đồ
+- [ ] Bước 7: Tổng quan, số dư hiện có, biểu đồ
 
 **Cặp đôi**
 
@@ -313,7 +336,7 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 
 **Hoàn thiện**
 
-- [ ] Bước 10: Rà soát, giao diện điện thoại, README, đưa lên GitHub
+- [ ] Bước 10: Rà soát toàn bộ, tách nhỏ file JavaScript, thử trên điện thoại thật
 - [ ] Bước 11: Triển khai bằng Render và MongoDB Atlas
 
 ## 13. Các điểm đã duyệt
@@ -327,3 +350,6 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 | 5 | Thu và chi | Chung một bảng |
 | 6 | Đăng nhập | Cookie `httpOnly`, giữ 7 ngày, đăng ký xong vào luôn |
 | 7 | Công nghệ | JavaScript, chỉ VND, backend chỉ có `models` và `routes` |
+| 8 | Danh mục | Đang dùng thì chỉ ẩn, không xóa; có biểu tượng; không có danh mục con |
+| 9 | Giao dịch | Không ghi cho ngày tương lai; tìm ghi chú phải đúng dấu; tải ra file Excel |
+| 10 | Chi vượt thu | Vẫn cho ghi, chỉ cảnh báo; có số dư hiện có cộng dồn qua các tháng |

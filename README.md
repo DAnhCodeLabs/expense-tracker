@@ -8,7 +8,7 @@
 
 | Danh mục trên máy tính | Trên điện thoại |
 |---|---|
-| ![Trang danh mục](docs/danh-muc.png) | <img src="docs/dien-thoai.png" alt="Trang danh mục trên điện thoại" width="220"> |
+| ![Trang danh mục](docs/danh-muc.png) | <img src="docs/dien-thoai.png" alt="Trang giao dịch trên điện thoại" width="220"> |
 
 ## Tính năng
 
@@ -17,13 +17,14 @@
 - Đăng ký, đăng nhập, đăng xuất
 - Ví cá nhân và 10 danh mục có sẵn khi tạo tài khoản
 - Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
-- Giao dịch: ghi khoản thu và chi, xem theo tháng, lọc, tìm trong ghi chú, tải file Excel
+- Giao dịch: ghi, sửa, xóa khoản thu và chi; xem theo tháng; lọc, tìm trong ghi chú; báo khi chi vượt thu
+- Tải giao dịch của tháng ra file Excel có sẵn dòng tổng cộng
 - Giao diện tiếng Việt, dùng được trên máy tính, máy tính bảng và điện thoại
 
 **Đang làm**
 
 - [ ] Ngân sách theo danh mục, cảnh báo ở mức 80% và 100%
-- [ ] Tổng quan và biểu đồ
+- [ ] Tổng quan: số dư hiện có cộng dồn qua các tháng, biểu đồ
 - [ ] Ví đôi: kết nối bằng mã mời, chia tiền 50/50, ghi nhận thanh toán
 
 ## Công nghệ
@@ -31,7 +32,7 @@
 | Phần | Dùng |
 |---|---|
 | Giao diện | React, Ant Design, Tailwind CSS, Vite |
-| Máy chủ | Node.js, Express, Zod |
+| Máy chủ | Node.js, Express, Zod, write-excel-file |
 | Cơ sở dữ liệu | MongoDB, Mongoose |
 | Kiểm thử | Node test runner, Supertest, Playwright |
 
@@ -90,6 +91,7 @@ server/
 ├── auth.js           Kiểm tra đăng nhập
 ├── excel.js          Tạo file Excel
 └── wallet.js         Tạo ví, kiểm tra thành viên của ví
+docs/                 Ảnh chụp màn hình
 ```
 
 Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API: [THIET-KE.md](THIET-KE.md).
