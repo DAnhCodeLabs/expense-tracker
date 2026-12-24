@@ -127,7 +127,7 @@ export default function Categories() {
       )}
 
       {/* Chỉ phần này cuộn khi có quá nhiều danh mục */}
-      <div className="-mx-3 min-h-0 overflow-y-auto px-3 pt-2 pb-5">
+      <div className="-mx-3 min-h-0 overflow-y-auto px-3 pt-2 pb-3 roomy:pb-5">
           {loadError && (
             <Result
               status="warning"

@@ -243,6 +243,12 @@ for (const [width, height] of sizes) {
     await open(page);
     await expectNoScroll(page, 'danh sách');
     await expect(tile(page, 'Thêm')).toBeInViewport({ ratio: 1 });
+    // Danh mục có sẵn phải vừa khung. Dư dù 2px cũng làm hiện thanh cuộn, bóp hẹp các ô trên máy tính
+    const extraHeight = await page
+      .getByRole('main')
+      .getByRole('list')
+      .evaluate((list) => list.parentElement.scrollHeight - list.parentElement.clientHeight);
+    expect(extraHeight).toBe(0);
 
     await expectCentered(page, page.getByRole('main').getByRole('list'));
 
