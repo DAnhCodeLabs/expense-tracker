@@ -4,6 +4,7 @@ import { Button } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 import { CategoryIcon } from '../categories/icons.jsx';
 import { formatSigned } from '../format.js';
+import { stagger } from '../transition.js';
 
 // Danh mục vừa được tạo ở nơi khác sau khi trang này đã tải
 const UNKNOWN_CATEGORY = { name: 'Danh mục khác', icon: 'other' };
@@ -25,14 +26,14 @@ export default function TransactionList({
   return (
     <div className={`pb-24 transition-opacity duration-300 ${isDimmed ? 'opacity-50' : ''}`}>
       {days.map(([date, items], dayIndex) => (
-        <section key={date} className="animate-rise" style={{ animationDelay: `${dayIndex * 50}ms` }}>
-          <h2 className="sticky top-0 z-1 flex justify-between bg-white/95 px-4 pt-4 pb-2 text-sm text-ink/70 sm:px-6">
+        <section key={date} className="animate-rise" style={{ animationDelay: stagger(dayIndex) }}>
+          <h2 className="sticky top-0 z-1 flex justify-between bg-white px-4 pt-4 pb-2 text-sm text-ink/70 sm:px-6">
             <span>{formatDay(date)}</span>
             <span className="tabular-nums">{formatSigned(data.dayTotals[date])}</span>
           </h2>
           <ul>
             {items.map((item) => (
-              <li key={item.id} style={{ viewTransitionName: `transaction-${item.id}` }}>
+              <li key={item.id} data-slide={item.id}>
                 <Row
                   item={item}
                   category={

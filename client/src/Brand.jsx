@@ -16,7 +16,7 @@ export function Rosette({ className }) {
     <svg
       aria-hidden="true"
       viewBox="-100 -100 200 200"
-      className={`shrink-0 animate-turn ${className}`}
+      className={`shrink-0 animate-turn will-change-transform ${className}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="0.3"

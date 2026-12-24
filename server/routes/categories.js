@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import Budget from '../models/Budget.js';
 import Category, { VIETNAMESE } from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
 import { findMyCategory, findMyWallet } from '../wallet.js';
@@ -76,6 +77,7 @@ router.delete('/:id', async (req, res) => {
     await Category.create(category.toObject());
     return res.status(409).json(inUse(name));
   }
+  await Budget.deleteMany({ walletId, categoryId: _id });
   res.status(204).end();
 });
 

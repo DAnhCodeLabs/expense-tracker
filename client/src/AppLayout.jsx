@@ -1,24 +1,33 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { App, Button, Spin } from 'antd';
 import {
   AppstoreOutlined,
   HomeOutlined,
   LogoutOutlined,
+  PieChartOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
 import { api } from './api.js';
 import { Logo, Rosette } from './Brand.jsx';
+import { preloadPages } from './pages.js';
 
 const PAGES = [
   { path: '/', label: 'Tổng quan', icon: <HomeOutlined /> },
   { path: '/transactions', label: 'Giao dịch', icon: <SwapOutlined /> },
+  { path: '/budgets', label: 'Ngân sách', icon: <PieChartOutlined /> },
   { path: '/categories', label: 'Danh mục', icon: <AppstoreOutlined /> },
 ];
 
 // Khung chung. Máy tính: menu bên trái. Điện thoại: menu dưới đáy
 export default function AppLayout({ user, onLogout }) {
   const { pathname } = useLocation();
+
+  // Tải sẵn các trang khác khi rảnh, để lần đầu chuyển trang không phải chờ
+  useEffect(() => {
+    const timer = setTimeout(preloadPages, 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="relative isolate grid h-dvh grid-cols-[1fr_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-ink text-white md:grid-cols-[var(--sidebar)_minmax(0,1fr)]">
@@ -36,8 +45,9 @@ export default function AppLayout({ user, onLogout }) {
       <UserBox user={user} onLogout={onLogout} />
 
       <main className="col-span-2 row-start-2 min-h-0 overflow-hidden rounded-3xl bg-paper text-ink md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1 md:rounded-none md:rounded-l-[2.5rem]">
-        {/* key đổi theo trang để hiệu ứng chạy lại khi chuyển trang */}
-        <div key={pathname} className="h-full animate-rise">
+        {/* Từng trang tự có hiệu ứng xuất hiện. Không làm mờ cả trang ở đây nữa:
+            hai lớp mờ chồng nhau làm điện thoại bị giật */}
+        <div key={pathname} className="h-full">
           <Suspense
             fallback={
               <div className="flex h-full items-center justify-center">
@@ -84,18 +94,27 @@ function Menu({ pathname }) {
 }
 
 function UserBox({ user, onLogout }) {
-  const [loading, setLoading] = useState(false);
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
 
   async function logout() {
-    setLoading(true);
     try {
       await api('/auth/logout', { method: 'POST' });
       onLogout();
     } catch (err) {
       message.error(err.message);
-      setLoading(false);
     }
+  }
+
+  function confirmLogout() {
+    modal.confirm({
+      title: 'Đăng xuất?',
+      content: 'Dữ liệu của bạn vẫn được giữ nguyên. Lần sau bạn cần đăng nhập lại.',
+      okText: 'Đăng xuất',
+      cancelText: 'Ở lại',
+      centered: true,
+      // Trả về promise: nút hiện đang xử lý tới khi xong
+      onOk: logout,
+    });
   }
 
   return (
@@ -114,8 +133,7 @@ function UserBox({ user, onLogout }) {
         aria-label="Đăng xuất"
         title="Đăng xuất"
         icon={<LogoutOutlined />}
-        loading={loading}
-        onClick={logout}
+        onClick={confirmLogout}
         className="text-white! hover:bg-white/15!"
       />
     </div>

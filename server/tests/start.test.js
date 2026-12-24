@@ -6,13 +6,14 @@ import { once } from 'node:events';
 import path from 'node:path';
 import { test } from 'node:test';
 import mongoose from 'mongoose';
+import Budget from '../models/Budget.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import Wallet from '../models/Wallet.js';
 
-// Các model server đang dùng. Khi thêm API ngân sách, thanh toán thì thêm Budget, Settlement
-const USED_MODELS = [Category, Transaction, User, Wallet];
+// Các model server đang dùng. Khi thêm API thanh toán thì thêm Settlement
+const USED_MODELS = [Budget, Category, Transaction, User, Wallet];
 
 const root = path.join(import.meta.dirname, '..', '..');
 const GOOD_SECRET = 'x'.repeat(32);

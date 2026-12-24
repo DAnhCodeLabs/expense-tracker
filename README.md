@@ -18,12 +18,12 @@
 - Ví cá nhân và 10 danh mục có sẵn khi tạo tài khoản
 - Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
 - Giao dịch: ghi, sửa, xóa khoản thu và chi; xem theo tháng; lọc, tìm trong ghi chú; báo khi chi vượt thu
+- Ngân sách theo danh mục, tự lặp mỗi tháng: dư thì cộng, vượt thì trừ vào tháng sau; nhắc ở mức 80% và 100%
 - Tải giao dịch của tháng ra file Excel có sẵn dòng tổng cộng
 - Giao diện tiếng Việt, dùng được trên máy tính, máy tính bảng và điện thoại
 
 **Đang làm**
 
-- [ ] Ngân sách theo danh mục, cảnh báo ở mức 80% và 100%
 - [ ] Tổng quan: số dư hiện có cộng dồn qua các tháng, biểu đồ
 - [ ] Ví đôi: kết nối bằng mã mời, chia tiền 50/50, ghi nhận thanh toán
 
@@ -94,12 +94,14 @@ client/
 ├── src/auth/         Trang đăng nhập, đăng ký
 ├── src/categories/   Trang danh mục
 ├── src/transactions/ Trang giao dịch
+├── src/budgets/      Trang ngân sách
 └── tests/            Test trên trình duyệt
 server/
 ├── models/           Khai báo dữ liệu
 ├── routes/           Các API
 ├── tests/            Test API và model
 ├── auth.js           Kiểm tra đăng nhập
+├── budget.js         Tính ngân sách và phần chuyển sang tháng sau
 ├── client.js         Phục vụ giao diện khi chạy thật
 ├── excel.js          Tạo file Excel
 └── wallet.js         Tạo ví, kiểm tra thành viên của ví

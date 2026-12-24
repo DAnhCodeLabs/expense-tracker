@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, DatePicker, Input, Result, Segmented, Select, Skeleton } from 'antd';
+import { App, Button, Input, Result, Segmented, Select, Skeleton } from 'antd';
 import {
   FileExcelOutlined,
-  LeftOutlined,
   PlusOutlined,
-  RightOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
 import { api, download, loadCategories } from '../api.js';
+import MonthPicker from '../MonthPicker.jsx';
 import { withTransition } from '../transition.js';
 import MonthCard from './MonthCard.jsx';
 import TransactionForm from './TransactionForm.jsx';
@@ -115,7 +114,7 @@ export default function Transactions() {
         <MonthPicker month={month} onChange={setMonth} />
       </header>
 
-      <MonthCard income={data?.income} expense={data?.expense} />
+      <MonthCard income={data?.income} expense={data?.expense} isLoading={!data && !error} />
 
       <Filters
         filter={filter}
@@ -137,7 +136,7 @@ export default function Transactions() {
             extra={<Button onClick={() => setVersion((current) => current + 1)}>Tải lại</Button>}
           />
         ) : !data ? (
-          <div className="space-y-5 p-6">
+          <div className="animate-late space-y-5 p-6">
             {[1, 2, 3, 4].map((row) => (
               <Skeleton key={row} active avatar={{ shape: 'square' }} title={false} paragraph={{ rows: 2 }} />
             ))}
@@ -175,46 +174,10 @@ export default function Transactions() {
         key={form.key}
         open={form.open}
         transaction={form.transaction}
+        walletId={wallet?.walletId}
         categories={categories ?? []}
         onClose={closeForm}
         onSaved={handleSaved}
-      />
-    </div>
-  );
-}
-
-function MonthPicker({ month, onChange }) {
-  const isCurrent = month.isSame(dayjs(), 'month');
-
-  return (
-    <div className="flex items-center gap-1">
-      <Button
-        type="text"
-        shape="circle"
-        aria-label="Tháng trước"
-        icon={<LeftOutlined />}
-        onClick={() => onChange(month.subtract(1, 'month'))}
-      />
-      <DatePicker
-        picker="month"
-        aria-label="Chọn tháng"
-        value={month}
-        format="[Tháng] M, YYYY"
-        allowClear={false}
-        inputReadOnly
-        suffix={null}
-        variant="borderless"
-        disabledDate={(date) => date.isAfter(dayjs(), 'month')}
-        onChange={onChange}
-        className="w-40 cursor-pointer [&_input]:cursor-pointer [&_input]:text-center [&_input]:text-base! [&_input]:font-semibold"
-      />
-      <Button
-        type="text"
-        shape="circle"
-        aria-label="Tháng sau"
-        icon={<RightOutlined />}
-        disabled={isCurrent}
-        onClick={() => onChange(month.add(1, 'month'))}
       />
     </div>
   );

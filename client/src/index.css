@@ -19,23 +19,34 @@
   --color-gold-dark: #875900;
   --color-paper: #f3f7fa;
 
-  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-fill: fill 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-grow: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Chỉ đổi transform và opacity: điện thoại chạy mượt vì không phải tính lại bố cục.
+     backwards chứ không phải both: chạy xong thì trả lại bộ nhớ hình ảnh */
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-appear: appear 0.35s backwards;
+  --animate-late: appear 0.2s 0.2s backwards;
+  --animate-fill: fill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-grow: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-float: float 6s ease-in-out infinite;
   --animate-shake: shake 0.4s ease-in-out;
   --animate-turn: turn 120s linear infinite;
-  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-pop: pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      transform: translateY(12px);
+    }
+  }
+  /* appear: hiện dần tại chỗ, cho số liệu trong thẻ tổng.
+     late: cho khung chờ, tải nhanh thì không kịp hiện để màn hình không bị nháy */
+  @keyframes appear {
+    from {
+      opacity: 0;
     }
   }
   @keyframes fill {
     from {
-      transform: scaleX(0);
+      transform: translateX(-100%);
     }
   }
   @keyframes grow {

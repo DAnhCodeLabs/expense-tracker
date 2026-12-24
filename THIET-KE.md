@@ -106,8 +106,10 @@ Thành viên ví đôi cũng là người dùng, nên vẫn có đủ các chứ
 
 | Mã | Quy tắc |
 |---|---|
-| QT14 | Ngân sách chỉ đặt cho danh mục chi. Mỗi danh mục có tối đa một ngân sách mỗi tháng |
-| QT15 | Từ 80% ngân sách: cảnh báo. Từ 100%: báo vượt. Chỉ cảnh báo, không chặn ghi chi |
+| QT14 | Ngân sách chỉ đặt cho danh mục chi. Hạn mức tự lặp lại mỗi tháng cho tới khi đổi hoặc bỏ; đổi ở tháng nào thì các tháng trước đó giữ nguyên. Đặt trước được cho tháng sau, không xa hơn |
+| QT15 | Từ 80% số được tiêu: báo sắp hết. Đúng 100%: báo đã dùng hết. Trên 100%: báo vượt. Chỉ cảnh báo, không chặn ghi chi |
+| QT21 | Số được tiêu = hạn mức + phần chuyển từ tháng trước. Tháng dư thì cộng, tháng vượt thì trừ vào tháng sau, có thể xuống dưới 0. Luôn được tính từ giao dịch, không lưu lại, nên sửa khoản cũ thì các tháng sau đổi theo |
+| QT22 | Bỏ hạn mức từ tháng nào thì phần dư hay vượt dừng ở đó, đặt lại sẽ bắt đầu từ 0đ. Danh mục đang ẩn chỉ bỏ được hạn mức, không đặt mới |
 | QT16 | Chênh lệch tháng của ví cá nhân = tổng thu trừ tổng chi trong tháng. Âm thì vẫn cho ghi, chỉ báo "Chi vượt thu" |
 | QT17 | Trong ví đôi, người ghi giao dịch là người đã trả. Mọi khoản chia đôi 50/50 |
 | QT18 | Số tiền cần gửi luôn được tính từ giao dịch và thanh toán, không lưu lại. Ứng dụng chỉ ghi nhận, không chuyển tiền thật |
@@ -187,8 +189,8 @@ erDiagram
     ObjectId _id
     ObjectId walletId
     ObjectId categoryId
-    string month "YYYY-MM"
-    int limit "đồng"
+    string month "YYYY-MM, áp dụng từ tháng này"
+    int limit "đồng, 0 là bỏ hạn mức"
   }
   SETTLEMENT {
     ObjectId _id
@@ -212,7 +214,7 @@ erDiagram
 
 ## 8. API
 
-Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; các API từ bước 5 trở về trước đã có.
+Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; các API từ bước 6 trở về trước đã có.
 
 | Phương thức | Đường dẫn | Công dụng | Bước |
 |---|---|---|---|
@@ -234,9 +236,9 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | PUT | `/transactions/:id` | Sửa | 5 |
 | DELETE | `/transactions/:id` | Xóa | 5 |
 | GET | `/transactions/export?walletId=&month=` | Tải file Excel | 5 |
-| GET | `/budgets?walletId=&month=` | Ngân sách kèm số đã chi | 6 |
-| PUT | `/budgets` | Đặt hoặc cập nhật | 6 |
-| DELETE | `/budgets/:id` | Bỏ ngân sách | 6 |
+| GET | `/budgets?walletId=&month=` | Hạn mức, phần chuyển từ tháng trước, số được tiêu và đã chi của mọi danh mục chi | 6 |
+| PUT | `/budgets` | Đặt hạn mức từ một tháng trở đi | 6 |
+| DELETE | `/budgets/:categoryId?month=` | Bỏ hạn mức từ một tháng trở đi | 6 |
 | GET | `/stats/summary?walletId=&month=` | Số dư hiện có, tổng thu, chi, chi theo danh mục, theo người | 7 |
 | GET | `/stats/trend?walletId=&months=6` | Thu và chi từng tháng | 7 |
 | GET | `/settlements?walletId=` | Ai cần gửi ai bao nhiêu, và lịch sử thanh toán | 9 |
@@ -306,11 +308,12 @@ Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn 
 - Giao dịch ngày đầu và cuối tháng, danh mục đã dùng không xóa được, danh mục ẩn không ghi mới được
 - Bấm hoặc nhấn Enter hai lần liền chỉ ghi một lần; kết quả về trễ không đè lên kết quả mới
 - Mất mạng, server lỗi, hết phiên đăng nhập
+- Ngân sách: các mốc 80% và 100%; dư cộng, vượt trừ qua nhiều tháng và qua năm mới; đổi, bỏ hạn mức giữa chừng
 - Vừa một màn hình, căn giữa, không tràn chữ ở nhiều cỡ từ 320px đến 1920px; dùng được bằng bàn phím và khi tắt hiệu ứng
 
 **Cần kiểm tra ở các bước sau**
 
-- Ngưỡng 80% và 100% của ngân sách; số dư hiện có khi sửa, xóa khoản cũ
+- Số dư hiện có khi sửa, xóa khoản cũ
 - Mã mời không dùng được lần hai; rời ví thì mất quyền xem ngay; người yêu không thấy ví cá nhân của nhau
 - Tính đúng số tiền cần gửi, kể cả sau khi thanh toán và khi số tiền lẻ
 
@@ -326,7 +329,7 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 - [x] Bước 3: Đăng ký, đăng nhập
 - [x] Bước 4: Danh mục
 - [x] Bước 5: Giao dịch
-- [ ] Bước 6: Ngân sách (nhớ xóa ngân sách của danh mục khi danh mục bị xóa)
+- [x] Bước 6: Ngân sách
 - [ ] Bước 7: Tổng quan, số dư hiện có, biểu đồ
 
 **Cặp đôi**
@@ -353,3 +356,4 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 | 8 | Danh mục | Đang dùng thì chỉ ẩn, không xóa; có biểu tượng; không có danh mục con |
 | 9 | Giao dịch | Không ghi cho ngày tương lai; tìm ghi chú phải đúng dấu; tải ra file Excel |
 | 10 | Chi vượt thu | Vẫn cho ghi, chỉ cảnh báo; có số dư hiện có cộng dồn qua các tháng |
+| 11 | Ngân sách | Hạn mức tự lặp lại; dư thì cộng, vượt thì trừ vào tháng sau |

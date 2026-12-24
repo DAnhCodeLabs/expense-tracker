@@ -66,10 +66,30 @@ test.describe('luồng thật với server', () => {
     await expect(page.getByRole('heading', { name: 'Chào Minh An!' })).toBeVisible();
   });
 
+  test('đăng xuất: hỏi lại trước, chọn ở lại hoặc mất mạng thì vẫn đăng nhập', async ({ page }) => {
+    await login(page);
+    const logout = page.getByRole('button', { name: 'Đăng xuất', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Đăng xuất?' });
+    await logout.click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Ở lại' }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.route('**/api/auth/logout', (route) => route.abort());
+    await logout.click();
+    await dialog.getByRole('button', { name: 'Đăng xuất' }).click();
+    await expect(page.getByText('Không có kết nối mạng')).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Chào Minh An!' })).toBeVisible();
+  });
+
   test('đăng xuất thì về trang đăng nhập và không quay lại được', async ({ page, context }) => {
     await login(page);
     await page.getByRole('button', { name: 'Đăng xuất' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Đăng xuất' }).click();
     await expect(page).toHaveURL('/login');
+    await expect(page.getByRole('dialog')).toBeHidden();
     expect((await context.cookies()).some((cookie) => cookie.name === 'token')).toBe(false);
 
     await page.goto('/');

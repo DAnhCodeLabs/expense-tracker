@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Button, Result, Spin } from 'antd';
 import { api } from './api.js';
@@ -7,10 +7,7 @@ import AuthLayout from './auth/AuthLayout.jsx';
 import Login from './auth/Login.jsx';
 import Register from './auth/Register.jsx';
 import Home from './Home.jsx';
-
-// Chỉ tải mã của trang khi mở tới, để màn hình đầu tiên hiện nhanh hơn
-const Categories = lazy(() => import('./categories/Categories.jsx'));
-const Transactions = lazy(() => import('./transactions/Transactions.jsx'));
+import { Budgets, Categories, Transactions } from './pages.js';
 
 export default function App() {
   // undefined: chưa biết, null: chưa đăng nhập
@@ -41,6 +38,7 @@ export default function App() {
         <Route element={<AppLayout user={user} onLogout={() => setUser(null)} />}>
           <Route path="/" element={<Home user={user} />} />
           <Route path="/transactions" element={<Transactions />} />
+          <Route path="/budgets" element={<Budgets />} />
           <Route path="/categories" element={<Categories />} />
         </Route>
       ) : (

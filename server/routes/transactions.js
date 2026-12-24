@@ -1,23 +1,14 @@
 import { Router } from 'express';
-import mongoose from 'mongoose';
 import { z } from 'zod';
 import { createMonthExcel } from '../excel.js';
+import { amount, id, latestDate, month } from '../fields.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
 import { findMyCategory, findMyWallet } from '../wallet.js';
 
 const PAGE_SIZE = 20;
-const MAX_AMOUNT = 999_999_999_999;
 
-const id = z
-  .string('Thiếu mã')
-  .regex(/^[0-9a-f]{24}$/i, 'Mã không hợp lệ')
-  .transform((value) => new mongoose.Types.ObjectId(value));
-
-const monthSchema = z.object({
-  walletId: id,
-  month: z.string('Hãy chọn tháng').regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Tháng không hợp lệ'),
-});
+const monthSchema = z.object({ walletId: id, month });
 
 const listSchema = monthSchema.extend({
   type: z.enum(['income', 'expense'], 'Loại không hợp lệ').optional(),
@@ -28,10 +19,7 @@ const listSchema = monthSchema.extend({
 
 const saveSchema = z.object({
   categoryId: id,
-  amount: z
-    .int('Số tiền phải là số nguyên')
-    .min(1, 'Số tiền phải lớn hơn 0')
-    .max(MAX_AMOUNT, 'Số tiền quá lớn'),
+  amount,
   date: z.iso.date('Ngày không hợp lệ').refine((date) => date <= latestDate(), 'Không ghi cho ngày tương lai'),
   note: z.string().trim().normalize().max(200, 'Ghi chú tối đa 200 ký tự').default(''),
 });
@@ -172,11 +160,6 @@ async function findEditable(req, res) {
 // date là chuỗi YYYY-MM-DD nên so sánh như chữ. Tháng ngắn hơn 31 ngày vẫn đúng
 function filterByMonth(walletId, month) {
   return { walletId, date: { $gte: `${month}-01`, $lte: `${month}-31` } };
-}
-
-// Hôm nay theo múi giờ sớm nhất thế giới (UTC+14), để không chặn nhầm người ở nước khác
-function latestDate() {
-  return new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 // Để dấu chấm, dấu hỏi... trong từ khóa được hiểu là chữ thường, không phải ký hiệu tìm kiếm

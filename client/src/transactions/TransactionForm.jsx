@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, DatePicker, Form, Input, InputNumber, Modal, Segmented } from 'antd';
+import { App, Button, DatePicker, Form, Input, Modal, Segmented } from 'antd';
 import { CategoryIcon } from '../categories/icons.jsx';
 import { api } from '../api.js';
+import { describeBudget } from '../budgets/status.js';
 import { formatMoney } from '../format.js';
-
-const MAX_AMOUNT = 999_999_999_999;
+import MoneyField from '../MoneyField.jsx';
 
 // Hộp thoại dùng chung cho ghi mới và sửa. transaction có id là sửa
-export default function TransactionForm({ open, transaction, categories, onClose, onSaved }) {
+export default function TransactionForm({ open, transaction, walletId, categories, onClose, onSaved }) {
   const [form] = Form.useForm();
   const [saving, setSaving] = useState(false);
   const [type, setType] = useState(transaction.type ?? 'expense');
@@ -33,9 +33,24 @@ export default function TransactionForm({ open, transaction, categories, onClose
       else await api('/transactions', { method: 'POST', body });
       message.success(isEdit ? 'Đã lưu thay đổi' : `Đã ghi ${formatMoney(amount)}`);
       onSaved(body.date);
+      if (type === 'expense') remindBudget(body);
     } catch (err) {
       message.error(err.message);
       setSaving(false);
+    }
+  }
+
+  // Khoản chi vừa ghi làm danh mục sắp hết hoặc vượt ngân sách của tháng thì nhắc
+  async function remindBudget({ categoryId, date }) {
+    try {
+      const budgets = await api(`/budgets?walletId=${walletId}&month=${date.slice(0, 7)}`);
+      const budget = budgets.find((item) => item.categoryId === categoryId);
+      if (!budget?.limit) return;
+      const { level, text } = describeBudget(budget);
+      const { name } = categories.find((item) => item.id === categoryId);
+      if (level !== 'ok') message.warning(`Ngân sách "${name}": ${text}`, 6);
+    } catch {
+      // Khoản chi đã ghi xong. Không tải được ngân sách thì chỉ bỏ qua lời nhắc
     }
   }
 
@@ -103,30 +118,7 @@ export default function TransactionForm({ open, transaction, categories, onClose
         onFinish={submit}
         className="[&_.ant-form-item]:mb-3"
       >
-        <Form.Item
-          name="amount"
-          rules={[{ required: true, message: 'Hãy nhập số tiền' }]}
-          className="mb-0! text-center"
-        >
-          <InputNumber
-            aria-label="Số tiền"
-            placeholder="0"
-            inputMode="numeric"
-            controls={false}
-            min={1}
-            max={MAX_AMOUNT}
-            precision={0}
-            // Chữ "đ" ẩn bên trái để số tiền vẫn nằm chính giữa
-            prefix={<span className="invisible text-lg">đ</span>}
-            suffix={<span className="text-lg text-ink/60">đ</span>}
-            variant="borderless"
-            // Hiện 50.000 nhưng giá trị thật vẫn là số 50000
-            formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+$)/g, '.')}
-            parser={(text) => text.replace(/\D/g, '')}
-            className="w-full! text-3xl! font-semibold [&_input]:text-center!"
-          />
-        </Form.Item>
-        <AmountHints form={form} />
+        <MoneyField form={form} label="Số tiền" />
 
         <Segmented
           block
@@ -160,28 +152,6 @@ export default function TransactionForm({ open, transaction, categories, onClose
         </div>
       </Form>
     </Modal>
-  );
-}
-
-// Gõ 50 thì gợi ý 50.000đ, 500.000đ, 5.000.000đ để khỏi gõ nhiều số 0
-function AmountHints({ form }) {
-  const amount = Form.useWatch('amount', form);
-  const hints = amount > 0 && amount < 1000 ? [1000, 10000, 100000].map((times) => amount * times) : [];
-
-  return (
-    <div className="mb-3 flex h-8 items-center justify-center gap-2">
-      {hints.map((hint) => (
-        <Button
-          key={hint}
-          size="small"
-          shape="round"
-          onClick={() => form.setFieldValue('amount', hint)}
-          className="motion-safe:animate-pop"
-        >
-          {formatMoney(hint)}
-        </Button>
-      ))}
-    </div>
   );
 }
 

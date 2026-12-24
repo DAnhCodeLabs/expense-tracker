@@ -8,7 +8,7 @@ import {
   PlusOutlined,
 } from '@ant-design/icons';
 import { api, loadCategories } from '../api.js';
-import { withTransition } from '../transition.js';
+import { stagger, withTransition } from '../transition.js';
 import CategoryForm from './CategoryForm.jsx';
 import { CategoryIcon } from './icons.jsx';
 
@@ -93,7 +93,7 @@ export default function Categories() {
   function confirmRemove(category) {
     modal.confirm({
       title: `Xóa "${category.name}"?`,
-      content: 'Xóa rồi thì không lấy lại được.',
+      content: 'Xóa rồi thì không lấy lại được. Hạn mức ngân sách của danh mục, nếu có, cũng bị xóa.',
       okText: 'Xóa',
       okButtonProps: { danger: true },
       cancelText: 'Giữ lại',
@@ -143,11 +143,9 @@ export default function Categories() {
               {visible.map((category, index) => (
                 <li
                   key={category.id}
+                  data-slide={category.id}
                   className="min-w-0 animate-pop"
-                  style={{
-                    animationDelay: `${index * 40}ms`,
-                    viewTransitionName: `category-${category.id}`,
-                  }}
+                  style={{ animationDelay: stagger(index) }}
                 >
                   <CategoryTile
                     category={category}
@@ -158,11 +156,9 @@ export default function Categories() {
                 </li>
               ))}
               <li
+                data-slide="add"
                 className="animate-pop"
-                style={{
-                  animationDelay: `${visible.length * 40}ms`,
-                  viewTransitionName: 'category-add',
-                }}
+                style={{ animationDelay: stagger(visible.length) }}
               >
                 <AddTile onClick={() => openForm({ type })} />
               </li>
@@ -241,7 +237,7 @@ function HiddenList({ categories, onShow }) {
 
 function LoadingGrid() {
   return (
-    <div aria-label="Đang tải danh mục" className={GRID}>
+    <div aria-label="Đang tải danh mục" className={`${GRID} animate-late`}>
       {Array.from({ length: 8 }, (_, index) => (
         <div key={index} className="flex flex-col items-center gap-3 rounded-2xl bg-white py-3 sm:rounded-3xl sm:py-6">
           <Skeleton.Avatar active shape="square" size={48} />

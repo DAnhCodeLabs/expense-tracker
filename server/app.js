@@ -6,6 +6,7 @@ import { z, ZodError } from 'zod';
 import { requireLogin } from './auth.js';
 import { serveClient } from './client.js';
 import authRoutes from './routes/auth.js';
+import budgetRoutes from './routes/budgets.js';
 import categoryRoutes from './routes/categories.js';
 import transactionRoutes from './routes/transactions.js';
 import walletRoutes from './routes/wallets.js';
@@ -35,6 +36,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/wallets', requireLogin, walletRoutes);
 app.use('/api/categories', requireLogin, categoryRoutes);
 app.use('/api/transactions', requireLogin, transactionRoutes);
+app.use('/api/budgets', requireLogin, budgetRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Không tìm thấy API này' });
