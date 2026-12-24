@@ -20,7 +20,7 @@ Số liệu trong ảnh là ví dụ.
 
 ## Tính năng
 
-- Đăng ký, đăng nhập, đăng xuất
+- Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu
 - Tổng quan: số dư hiện có cộng dồn qua các tháng, biểu đồ thu chi 6 tháng, so với tháng trước, chi vào đâu
 - Ví cá nhân và 10 danh mục có sẵn khi tạo tài khoản
 - Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
@@ -130,7 +130,7 @@ Code trong dự án viết đơn giản, dễ hiểu cho người mới học, c
 
 ## Vài điểm kỹ thuật
 
-- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử sai trong 15 phút, áp dụng cả khi nhập mã mời.
+- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, mỗi thiết bị một phiên đăng nhập hủy được, giới hạn 10 lần thử sai trong 15 phút, áp dụng cả khi nhập mã mời.
 - **Phân quyền:** mọi API đụng tới dữ liệu trong ví đều kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
 - **Ràng buộc ở database:** mỗi người một ví cá nhân và tối đa một ví đôi, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
 - **Chia tiền:** số cần gửi luôn được tính lại từ toàn bộ khoản chi và lần gửi tiền, không lưu sẵn, nên sửa khoản cũ thì số vẫn đúng.

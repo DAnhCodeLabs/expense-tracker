@@ -7,12 +7,12 @@ import { after, test } from 'node:test';
 import express from 'express';
 import request from 'supertest';
 import { serveClient } from '../utils/serveClient.js';
-import { useDatabase } from './database.js';
 
-// app.js đọc hai biến này khi được nạp, nên phải đặt trước
+// app.js và những file nó dùng đọc hai biến này khi được nạp, nên phải đặt trước
 process.env.NODE_ENV = 'production';
 process.env.TRUST_PROXY = '1';
 const { app } = await import('../app.js');
+const { useDatabase } = await import('./database.js');
 
 const data = useDatabase();
 const an = { name: 'An', email: data.email('an'), password: 'mat-khau-cua-an' };
@@ -38,6 +38,17 @@ test('một người thử sai quá nhiều thì chỉ người đó bị chặn
   assert.equal((await post('login', '203.0.113.3', wrong)).status, 429);
   assert.equal((await post('login', '203.0.113.3', an)).status, 429);
   assert.equal((await post('login', '203.0.113.4', an)).status, 200);
+});
+
+test('dò một tài khoản từ nhiều địa chỉ IP: sau 20 lần thì tài khoản đó bị khóa, người khác không sao', async () => {
+  const target = { email: data.email('bi-do'), password: 'sai-mat-khau' };
+  for (let i = 1; i <= 20; i++) {
+    assert.equal((await post('login', `198.51.100.${i}`, target)).status, 401, `lần ${i}`);
+  }
+  // Viết hoa hay thêm dấu cách không lách được
+  const disguised = { ...target, email: ` ${target.email.toUpperCase()}` };
+  assert.equal((await post('login', '198.51.100.30', disguised)).status, 429);
+  assert.equal((await post('login', '198.51.100.31', an)).status, 200);
 });
 
 test('phục vụ giao diện: trang, file tĩnh, file không còn', async () => {

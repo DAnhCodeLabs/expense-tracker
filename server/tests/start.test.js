@@ -8,12 +8,13 @@ import { test } from 'node:test';
 import mongoose from 'mongoose';
 import Budget from '../models/Budget.js';
 import Category from '../models/Category.js';
+import Session from '../models/Session.js';
 import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import Wallet from '../models/Wallet.js';
 
 // Các model server đang dùng. Khi thêm API thanh toán thì thêm Settlement
-const USED_MODELS = [Budget, Category, Transaction, User, Wallet];
+const USED_MODELS = [Budget, Category, Session, Transaction, User, Wallet];
 
 const root = path.join(import.meta.dirname, '..', '..');
 const GOOD_SECRET = 'x'.repeat(32);

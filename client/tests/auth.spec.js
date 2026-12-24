@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectNoScroll, test, useDatabase } from './helpers.js';
+import { clickLogout, expectNoScroll, test, useDatabase } from './helpers.js';
 
 const data = useDatabase();
 
@@ -68,15 +68,14 @@ test.describe('luồng thật với server', () => {
 
   test('đăng xuất: hỏi lại trước, chọn ở lại hoặc mất mạng thì vẫn đăng nhập', async ({ page }) => {
     await login(page);
-    const logout = page.getByRole('button', { name: 'Đăng xuất', exact: true });
     const dialog = page.getByRole('dialog', { name: 'Đăng xuất?' });
-    await logout.click();
+    await clickLogout(page);
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Ở lại' }).click();
     await expect(dialog).toBeHidden();
 
     await page.route('**/api/auth/logout', (route) => route.abort());
-    await logout.click();
+    await clickLogout(page);
     await dialog.getByRole('button', { name: 'Đăng xuất' }).click();
     await expect(page.getByText('Không có kết nối mạng')).toBeVisible();
     await expect(dialog).toBeHidden();
@@ -86,7 +85,7 @@ test.describe('luồng thật với server', () => {
 
   test('đăng xuất thì về trang đăng nhập và không quay lại được', async ({ page, context }) => {
     await login(page);
-    await page.getByRole('button', { name: 'Đăng xuất' }).click();
+    await clickLogout(page);
     await page.getByRole('dialog').getByRole('button', { name: 'Đăng xuất' }).click();
     await expect(page).toHaveURL('/login');
     await expect(page.getByRole('dialog')).toBeHidden();

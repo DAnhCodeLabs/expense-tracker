@@ -48,7 +48,7 @@ Về chi tiêu chung: [ninidas/cowallet](https://github.com/ninidas/cowallet) (A
 
 **Phiên bản 1**
 
-1. Đăng ký, đăng nhập, đăng xuất
+1. Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu
 2. Thêm, sửa, xóa, xem khoản thu và chi
 3. Lọc theo tháng, loại, danh mục, từ khóa; có phân trang
 4. Danh mục có sẵn, và tự tạo thêm được
@@ -58,7 +58,7 @@ Về chi tiêu chung: [ninidas/cowallet](https://github.com/ninidas/cowallet) (A
 8. Kết nối người yêu bằng mã mời, rời ví đôi
 9. Tính ai cần gửi ai bao nhiêu, ghi nhận đã thanh toán
 
-**Để sau:** đổi mật khẩu, quên mật khẩu, chia theo tỉ lệ khác 50/50, thông báo, mục tiêu tiết kiệm chung, giao dịch định kỳ, đa tiền tệ, ảnh hóa đơn, liên kết ngân hàng.
+**Để sau:** quên mật khẩu, chia theo tỉ lệ khác 50/50, thông báo, mục tiêu tiết kiệm chung, giao dịch định kỳ, đa tiền tệ, ảnh hóa đơn, liên kết ngân hàng.
 
 ## 4. Tác nhân và chức năng
 
@@ -151,6 +151,7 @@ Mỗi file trong `routes` là một nhóm API. Kiểm tra đăng nhập nằm �
 ```mermaid
 erDiagram
   USER }|--o{ WALLET : "thành viên"
+  USER ||--o{ SESSION : "đăng nhập"
   WALLET ||--o{ CATEGORY : "có"
   WALLET ||--o{ TRANSACTION : "có"
   WALLET ||--o{ BUDGET : "có"
@@ -196,6 +197,11 @@ erDiagram
     string month "YYYY-MM, áp dụng từ tháng này"
     int limit "đồng, 0 là bỏ hạn mức"
   }
+  SESSION {
+    ObjectId _id
+    ObjectId userId
+    date expiresAt "tự xóa khi hết hạn"
+  }
   SETTLEMENT {
     ObjectId _id
     ObjectId walletId
@@ -213,6 +219,7 @@ erDiagram
 - `transactions`: `walletId + date`
 - `budgets`: `walletId + month + categoryId` duy nhất
 - `settlements`: `walletId`
+- `sessions`: `userId`; `expiresAt` tự xóa khi hết hạn
 
 **Vì sao `date` là chuỗi?** Người dùng chọn một ngày, không phải một thời điểm. Lưu `2026-12-31` tránh lỗi múi giờ làm giao dịch nhảy sang tháng khác, và vẫn sắp xếp, lọc theo khoảng được.
 
@@ -225,6 +232,7 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | POST | `/auth/register` | Đăng ký, tạo ví cá nhân và danh mục có sẵn | 3 |
 | POST | `/auth/login` | Đăng nhập | 3 |
 | POST | `/auth/logout` | Đăng xuất | 3 |
+| PUT | `/auth/password` | Đổi mật khẩu, các thiết bị khác phải đăng nhập lại | 10 |
 | GET | `/auth/me` | Thông tin người đang đăng nhập | 3 |
 | GET | `/wallets` | Các ví của tôi | 4 |
 | POST | `/wallets` | Tạo ví đôi, nhận mã mời | 8 |
@@ -288,12 +296,16 @@ Ngoài ra có trang đăng nhập, đăng ký và kết nối người yêu. Gia
 ## 10. Bảo mật
 
 - Mật khẩu băm bằng bcrypt, từ 8 ký tự, tối đa 72 byte
+- Mỗi lần đăng nhập là một phiên lưu trong database. Đăng xuất thì xóa phiên của thiết bị đó, nên token cũ hết dùng được ngay. Đổi mật khẩu thì xóa mọi phiên khác
+- Đổi mật khẩu phải nhập đúng mật khẩu hiện tại, thử sai tối đa 10 lần trong 15 phút
 - JWT hạn 7 ngày trong cookie `httpOnly`, `SameSite=Lax`, thêm `Secure` khi chạy thật
-- Giới hạn số lần thử đăng nhập và nhập mã mời, tính theo từng IP. Đứng sau proxy thì phải đặt `TRUST_PROXY`
+- Giới hạn số lần thử đăng nhập và nhập mã mời theo từng IP: 10 lần trong 15 phút. Đứng sau proxy thì phải đặt `TRUST_PROXY`
+- Đăng nhập còn giới hạn theo từng email: 20 lần trong 15 phút, để chống dò mật khẩu từ nhiều IP
+- Email không tồn tại vẫn mất thời gian so mật khẩu như thật, để không đoán được email nào có tài khoản
 - Mã mời tạo ngẫu nhiên bằng `crypto`, xóa ngay khi có người dùng
 - Khóa bí mật để trong `.env`, không đưa lên GitHub. Khóa ngắn hơn 32 ký tự thì server không chạy
 
-Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn hợp lệ đến khi hết hạn. Chấp nhận được với phiên bản 1.
+Giới hạn đã biết: kẻ xấu cố tình thử sai 20 lần có thể khiến chủ tài khoản không đăng nhập mới được trong 15 phút; thiết bị đang đăng nhập không bị ảnh hưởng. Trang đăng ký vẫn cho biết email đã được dùng, vì người dùng cần biết điều đó.
 
 ## 11. Kiểm thử
 

@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { App, Button } from 'antd';
 import {
   AppstoreOutlined,
   HomeOutlined,
-  LogoutOutlined,
   PieChartOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
-import { api } from '../utils/api.js';
 import CoupleWallet from '../pages/couple/CoupleWallet.jsx';
 import Logo from './Logo.jsx';
 import PageOutlet from './PageOutlet.jsx';
 import Rosette from './Rosette.jsx';
 import { preloadPages } from '../pages/lazyPages.js';
+import UserMenu from './UserMenu.jsx';
 import WalletSwitch from './WalletSwitch.jsx';
 
 const PAGES = [
@@ -68,7 +66,7 @@ export default function AppLayout({ user, onLogout }) {
 
       <Menu pathname={pathname} />
 
-      <UserBox user={user} onLogout={handleLogout} />
+      <UserMenu user={user} onLogout={handleLogout} />
 
       <main className="col-span-2 row-start-2 min-h-0 overflow-hidden rounded-3xl bg-paper text-ink md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1 md:rounded-none md:rounded-l-[2.5rem]">
         {isCouple ? <CoupleWallet /> : <PageOutlet wallet={PERSONAL} />}
@@ -104,52 +102,5 @@ function Menu({ pathname }) {
         </NavLink>
       ))}
     </nav>
-  );
-}
-
-function UserBox({ user, onLogout }) {
-  const { message, modal } = App.useApp();
-
-  async function logout() {
-    try {
-      await api('/auth/logout', { method: 'POST' });
-      onLogout();
-    } catch (err) {
-      message.error(err.message);
-    }
-  }
-
-  function confirmLogout() {
-    modal.confirm({
-      title: 'Đăng xuất?',
-      content: 'Dữ liệu của bạn vẫn được giữ nguyên. Lần sau bạn cần đăng nhập lại.',
-      okText: 'Đăng xuất',
-      cancelText: 'Ở lại',
-      centered: true,
-      // Trả về promise: nút hiện đang xử lý tới khi xong
-      onOk: logout,
-    });
-  }
-
-  return (
-    <div className="col-start-2 row-start-1 flex items-center gap-3 px-3 md:col-start-1 md:row-start-3 md:px-6 md:py-6">
-      <span
-        aria-hidden="true"
-        className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold md:flex"
-      >
-        {user.name.at(0).toUpperCase()}
-      </span>
-      <span className="hidden min-w-0 flex-1 truncate md:block" title={user.email}>
-        {user.name}
-      </span>
-      <Button
-        type="text"
-        aria-label="Đăng xuất"
-        title="Đăng xuất"
-        icon={<LogoutOutlined />}
-        onClick={confirmLogout}
-        className="text-white! hover:bg-white/15!"
-      />
-    </div>
   );
 }

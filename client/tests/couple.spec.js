@@ -5,7 +5,7 @@ import Category from '../../server/models/Category.js';
 import Settlement from '../../server/models/Settlement.js';
 import Transaction from '../../server/models/Transaction.js';
 import Wallet from '../../server/models/Wallet.js';
-import { expectNoScroll, test, useDatabase } from './helpers.js';
+import { clickLogout, expectNoScroll, test, useDatabase } from './helpers.js';
 
 const data = useDatabase();
 
@@ -255,7 +255,7 @@ test('đăng xuất rồi người khác đăng nhập thì bắt đầu ở ví
   await connect();
   await openCouple(page);
   await expect(debt(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await clickLogout(page);
   await dialog(page).getByRole('button', { name: 'Đăng xuất' }).click();
   await expect(page).toHaveURL('/login');
   await login(context, baseURL, binh);

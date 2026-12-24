@@ -45,3 +45,9 @@ export async function expectCentered(page, locator) {
     expect(Math.abs(box.x + box.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(1);
   }).toPass({ timeout: 5000 });
 }
+
+// Mở menu tài khoản rồi chọn Đăng xuất. Sau đó trang hỏi lại để xác nhận
+export async function clickLogout(page) {
+  await page.getByRole('button', { name: 'Tài khoản' }).click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
+}
