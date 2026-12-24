@@ -113,7 +113,7 @@ function WeekChart({ series }) {
             style={{ animationDelay: `${300 + day * 60}ms` }}
           >
             {/* Phần trên của cột là nhóm thứ hai, phần dưới là nhóm thứ nhất */}
-            {series.toReversed().map((item, index) => (
+            {[...series].reverse().map((item, index) => (
               <div
                 key={index}
                 className={`rounded-sm transition-[height,background-color] duration-700 ${item.color}`}

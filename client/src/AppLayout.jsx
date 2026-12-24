@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { App, Button } from 'antd';
+import { App, Button, Spin } from 'antd';
 import {
   AppstoreOutlined,
   HomeOutlined,
@@ -38,7 +38,15 @@ export default function AppLayout({ user, onLogout }) {
       <main className="col-span-2 row-start-2 min-h-0 overflow-hidden rounded-3xl bg-paper text-ink md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1 md:rounded-none md:rounded-l-[2.5rem]">
         {/* key đổi theo trang để hiệu ứng chạy lại khi chuyển trang */}
         <div key={pathname} className="h-full animate-rise">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex h-full items-center justify-center">
+                <Spin delay={300} />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

@@ -80,6 +80,24 @@ test('hai người cùng đăng ký một email một lúc thì chỉ một ngư
   assert.equal(await User.countDocuments({ email: body.email }), 1);
 });
 
+test('tạo danh mục bị lỗi thì không để lại ví hay danh mục dở dang', async (t) => {
+  let walletId;
+  const insertMany = Category.insertMany.bind(Category);
+  t.mock.method(Category, 'insertMany', async (items) => {
+    walletId = items[0].walletId;
+    await insertMany(items.slice(0, 3));
+    throw new Error('chi tiết nội bộ');
+  });
+  t.mock.method(console, 'error', () => {});
+
+  const res = await register({ ...an, email: data.email('loi-danh-muc') });
+  assert.equal(res.status, 500);
+  assert.ok(walletId);
+  assert.equal(await User.countDocuments({ email: data.email('loi-danh-muc') }), 0);
+  assert.equal(await Wallet.countDocuments({ _id: walletId }), 0);
+  assert.equal(await Category.countDocuments({ walletId }), 0);
+});
+
 test('tạo ví bị lỗi thì không để lại tài khoản dở dang và không lộ chi tiết lỗi', async (t) => {
   t.mock.method(Wallet, 'create', async () => {
     throw new Error('chi tiết nội bộ');

@@ -37,6 +37,7 @@ const saveSchema = z.object({
 });
 
 const NOT_FOUND = { message: 'Không tìm thấy giao dịch' };
+const NO_CATEGORY = { message: 'Không tìm thấy danh mục' };
 
 const router = Router();
 
@@ -102,7 +103,7 @@ router.get('/export', async (req, res) => {
 router.post('/', async (req, res) => {
   const values = saveSchema.parse(req.body);
   const category = await findMyCategory(values.categoryId, req.userId);
-  if (!category) return res.status(404).json({ message: 'Không tìm thấy danh mục' });
+  if (!category) return res.status(404).json(NO_CATEGORY);
   if (category.hidden) return res.status(400).json({ message: 'Danh mục này đang ẩn' });
 
   const transaction = await Transaction.create({
@@ -111,6 +112,11 @@ router.post('/', async (req, res) => {
     type: category.type,
     userId: req.userId,
   });
+  // Danh mục vừa bị xóa trong lúc ghi: bỏ khoản này để không có giao dịch thiếu danh mục
+  if (!(await Category.exists({ _id: category._id }))) {
+    await Transaction.deleteOne({ _id: transaction._id });
+    return res.status(404).json(NO_CATEGORY);
+  }
   res.status(201).json(toJson(transaction));
 });
 
@@ -123,14 +129,22 @@ router.put('/:id', async (req, res) => {
     _id: values.categoryId,
     walletId: transaction.walletId,
   });
-  if (!category) return res.status(404).json({ message: 'Không tìm thấy danh mục' });
+  if (!category) return res.status(404).json(NO_CATEGORY);
   // Khoản cũ được giữ danh mục đã ẩn của nó, nhưng không được chuyển sang danh mục ẩn khác
   if (category.hidden && !category._id.equals(transaction.categoryId)) {
     return res.status(400).json({ message: 'Danh mục này đang ẩn' });
   }
 
+  const { categoryId, type, amount, date, note } = transaction;
   transaction.set({ ...values, type: category.type });
-  res.json(toJson(await transaction.save()));
+  await transaction.save();
+  // Danh mục mới vừa bị xóa trong lúc lưu: trả khoản này về như cũ
+  if (!(await Category.exists({ _id: category._id }))) {
+    transaction.set({ categoryId, type, amount, date, note });
+    await transaction.save();
+    return res.status(404).json(NO_CATEGORY);
+  }
+  res.json(toJson(transaction));
 });
 
 router.delete('/:id', async (req, res) => {

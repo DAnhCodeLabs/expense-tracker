@@ -42,6 +42,7 @@ test('JSON sai cú pháp trả lỗi 400', async () => {
 test('không gửi gì cả thì trả lỗi 400, không làm hỏng server', async () => {
   const res = await request(app).post('/api/auth/login');
   assert.equal(res.status, 400);
+  assert.deepEqual(res.body, { message: 'Dữ liệu gửi lên không hợp lệ' });
 });
 
 // Để cuối cùng vì sau test này mọi lần đăng nhập đều bị chặn

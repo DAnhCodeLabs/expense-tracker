@@ -102,7 +102,7 @@ export default function Transactions() {
     setVersion((current) => current + 1);
   }
 
-  const isFiltered = filter !== NO_FILTER;
+  const isFiltered = Object.values(filter).some(Boolean);
 
   return (
     <div className="relative mx-auto flex h-full max-w-4xl flex-col gap-3 px-3 pt-3 sm:px-8 tall:gap-4 tall:pt-6">

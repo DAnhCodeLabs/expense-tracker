@@ -137,7 +137,7 @@ flowchart LR
   S --> DB[(MongoDB)]
 ```
 
-Giao diện và API luôn cùng một địa chỉ, nên cookie hoạt động đơn giản và không cần cấu hình CORS. Khi lập trình, Vite chuyển các lời gọi `/api` sang Express. Khi triển khai (bước 11), Express sẽ phục vụ luôn bản build của React.
+Giao diện và API luôn cùng một địa chỉ, nên cookie hoạt động đơn giản và không cần cấu hình CORS. Khi lập trình, Vite chuyển các lời gọi `/api` sang Express. Khi chạy bằng `npm start`, Express phục vụ luôn bản build của React.
 
 Mỗi file trong `routes` là một nhóm API. Phần dùng chung nằm ở `auth.js` (đăng nhập), `wallet.js` (kiểm tra thành viên của ví) và `excel.js` (tạo file Excel).
 
@@ -285,9 +285,9 @@ Ngoài ra có trang đăng nhập, đăng ký và kết nối người yêu. Gia
 
 - Mật khẩu băm bằng bcrypt, từ 8 ký tự, tối đa 72 byte
 - JWT hạn 7 ngày trong cookie `httpOnly`, `SameSite=Lax`, thêm `Secure` khi chạy thật
-- Giới hạn số lần thử đăng nhập và nhập mã mời
+- Giới hạn số lần thử đăng nhập và nhập mã mời, tính theo từng IP. Đứng sau proxy thì phải đặt `TRUST_PROXY`
 - Mã mời tạo ngẫu nhiên bằng `crypto`, xóa ngay khi có người dùng
-- Khóa bí mật để trong `.env`, không đưa lên GitHub
+- Khóa bí mật để trong `.env`, không đưa lên GitHub. Khóa ngắn hơn 32 ký tự thì server không chạy
 
 Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn hợp lệ đến khi hết hạn. Chấp nhận được với phiên bản 1.
 
@@ -298,7 +298,7 @@ Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn 
 | Model, API, file Excel | Node test runner, Supertest | `server/tests` |
 | Giao diện trên trình duyệt thật | Playwright với Brave hoặc Edge | `client/tests` |
 
-`npm test` chạy trên chính database của ứng dụng: sao lưu trước, mỗi test chỉ xóa những gì nó đã tạo, chạy xong thì đối chiếu để chắc chắn dữ liệu không đổi.
+`npm test` chạy trên database riêng có tên kết thúc bằng `-test`, tạo mới khi bắt đầu và xóa khi xong.
 
 **Đã kiểm tra**
 

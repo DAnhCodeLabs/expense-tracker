@@ -19,7 +19,7 @@ export default function TransactionList({
 }) {
   if (data.count === 0) return <Empty isFiltered={isFiltered} onClearFilter={onClearFilter} />;
 
-  const days = Object.entries(Object.groupBy(data.items, (item) => item.date));
+  const days = groupByDate(data.items);
   const remaining = data.count - data.items.length;
 
   return (
@@ -113,6 +113,16 @@ function Empty({ isFiltered, onClearFilter }) {
       )}
     </div>
   );
+}
+
+// Trả về [ngày, các khoản trong ngày], giữ nguyên thứ tự. Không dùng Object.groupBy vì Safari cũ chưa có
+function groupByDate(items) {
+  const days = new Map();
+  for (const item of items) {
+    if (!days.has(item.date)) days.set(item.date, []);
+    days.get(item.date).push(item);
+  }
+  return [...days];
 }
 
 function formatDay(date) {

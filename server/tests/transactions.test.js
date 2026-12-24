@@ -218,6 +218,69 @@ test('danh mục có giao dịch thì không xóa được, xóa giao dịch r�
   assert.equal((await call('delete', `/categories/${food.id}`, an)).status, 204);
 });
 
+test('danh sách: số trang sai thì báo lỗi tiếng Việt', async () => {
+  for (const page of ['0', 'abc', '1.5']) {
+    const res = await list({ page });
+    assert.equal(res.status, 400, page);
+    assert.deepEqual(res.body, { message: 'Dữ liệu gửi lên không hợp lệ' }, page);
+  }
+});
+
+test('có người ghi giao dịch đúng lúc xóa danh mục thì danh mục được giữ lại', async (t) => {
+  const deleteOne = Category.deleteOne.bind(Category);
+  t.mock.method(Category, 'deleteOne', async (filter) => {
+    await deleteOne(filter);
+    await Transaction.create({
+      walletId: an.wallet._id,
+      userId: an.user._id,
+      categoryId: food._id,
+      type: 'expense',
+      amount: 50000,
+      date: '2026-01-15',
+    });
+  });
+  assert.equal((await call('delete', `/categories/${food.id}`, an)).status, 409);
+  assert.deepEqual((await Category.findById(food._id)).toObject(), food.toObject());
+});
+
+test('danh mục bị xóa đúng lúc ghi thì không để lại giao dịch', async (t) => {
+  const createOne = Transaction.create.bind(Transaction);
+  t.mock.method(Transaction, 'create', async (values) => {
+    await Category.deleteOne({ _id: food._id });
+    return createOne(values);
+  });
+  assert.equal((await create({})).status, 404);
+  assert.equal(await Transaction.countDocuments({ walletId: an.wallet._id }), 0);
+});
+
+test('danh mục bị xóa đúng lúc sửa thì giao dịch giữ nguyên', async (t) => {
+  const { id } = (await create({ note: 'cũ' })).body;
+  const before = (await Transaction.findById(id)).toObject();
+  const save = Transaction.prototype.save;
+  t.mock.method(Transaction.prototype, 'save', async function () {
+    await Category.deleteOne({ _id: salary._id });
+    return save.call(this);
+  });
+  const body = { categoryId: salary.id, amount: 1, date: '2026-01-20', note: 'mới' };
+  assert.equal((await call('put', `/transactions/${id}`, an, body)).status, 404);
+  assert.deepEqual((await Transaction.findById(id)).toObject(), before);
+});
+
+test('ghi và xóa danh mục cùng lúc nhiều lần: không có giao dịch nào thiếu danh mục', async () => {
+  const categories = await Category.find({ walletId: an.wallet._id });
+  await Promise.all(
+    categories.flatMap(({ id }) => [
+      create({ categoryId: id }),
+      call('delete', `/categories/${id}`, an),
+      create({ categoryId: id }),
+    ]),
+  );
+  const left = new Set((await Category.find({ walletId: an.wallet._id })).map(({ id }) => id));
+  for (const { categoryId } of await Transaction.find({ walletId: an.wallet._id })) {
+    assert.ok(left.has(String(categoryId)));
+  }
+});
+
 test('người ngoài không xem, ghi, sửa, xóa, tải được', async () => {
   const { id } = (await create({ note: 'bí mật' })).body;
   const body = { categoryId: food.id, amount: 1, date: '2026-01-15' };

@@ -48,7 +48,7 @@ Cần có [Node.js](https://nodejs.org) 22.12 trở lên và [MongoDB](https://w
    npm install
    ```
 
-2. Sao chép `server/.env.example` thành `server/.env`, rồi thay `JWT_SECRET` bằng một chuỗi ngẫu nhiên. Tạo chuỗi bằng lệnh:
+2. Sao chép `server/.env.example` thành `server/.env`, rồi thay `JWT_SECRET` bằng một chuỗi ngẫu nhiên từ 32 ký tự; để nguyên khóa mẫu thì máy chủ không chạy. Tạo chuỗi bằng lệnh:
 
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -70,11 +70,22 @@ Mở terminal thứ hai trong khi `npm run dev` đang chạy:
 npm test
 ```
 
-Lệnh này chạy toàn bộ test cho API, model và giao diện. Test chạy trên chính database của ứng dụng: sao lưu trước, chỉ xóa những gì test đã tạo, rồi đối chiếu để chắc chắn dữ liệu không đổi.
+Lệnh này chạy toàn bộ test cho API, model và giao diện. Test dùng database riêng tên `expense-tracker-test`, tạo mới khi bắt đầu và xóa khi xong, không đụng tới dữ liệu của ứng dụng. Muốn dùng MongoDB khác thì đặt `TEST_MONGODB_URI`; tên database phải kết thúc bằng `-test`.
+
+Kiểm tra lỗi code bằng `npm run lint`. Mỗi lần đẩy code lên nhánh `main` hoặc mở pull request, GitHub tự chạy lint, build và test máy chủ.
 
 Muốn nhìn tận mắt trình duyệt tự thao tác, dùng `npm run test:xem`.
 
 Phần test giao diện hiện cần Windows và trình duyệt Brave hoặc Edge. Trên hệ điều hành khác, chạy riêng phần máy chủ bằng `npm run test:server`.
+
+## Chạy bản hoàn chỉnh
+
+```bash
+npm run build
+npm start
+```
+
+Máy chủ phục vụ luôn giao diện, mở http://localhost:5000. Khi đưa lên mạng cần có HTTPS vì cookie đăng nhập chỉ gửi qua HTTPS, và đặt `TRUST_PROXY` bằng số proxy đứng trước máy chủ. Thiếu bước này, mọi người dùng bị tính chung một địa chỉ khi giới hạn số lần đăng nhập.
 
 ## Cấu trúc
 
@@ -89,6 +100,7 @@ server/
 ├── routes/           Các API
 ├── tests/            Test API và model
 ├── auth.js           Kiểm tra đăng nhập
+├── client.js         Phục vụ giao diện khi chạy thật
 ├── excel.js          Tạo file Excel
 └── wallet.js         Tạo ví, kiểm tra thành viên của ví
 docs/                 Ảnh chụp màn hình
@@ -98,7 +110,7 @@ Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API:
 
 ## Vài điểm kỹ thuật
 
-- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử trong 15 phút.
+- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử sai trong 15 phút.
 - **Phân quyền:** API danh mục và giao dịch luôn kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
 - **Ràng buộc ở database:** mỗi người một ví cá nhân, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
 - **Dễ tiếp cận:** dùng được bằng bàn phím, tôn trọng cài đặt giảm chuyển động, màu biểu đồ phân biệt được với người mù màu.

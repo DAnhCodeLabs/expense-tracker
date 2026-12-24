@@ -2,14 +2,22 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
-import { ZodError } from 'zod';
+import { z, ZodError } from 'zod';
 import { requireLogin } from './auth.js';
+import { serveClient } from './client.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
 import transactionRoutes from './routes/transactions.js';
 import walletRoutes from './routes/wallets.js';
 
+// Thông báo dùng cho những chỗ schema không tự ghi, thay cho tiếng Anh có sẵn của Zod
+z.config({ customError: () => 'Dữ liệu gửi lên không hợp lệ' });
+
 export const app = express();
+
+// Số proxy đứng trước server, để biết đúng IP từng người khi giới hạn số lần đăng nhập.
+// Không có proxy mà bật thì người dùng tự khai được IP giả, nên mặc định là 0
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
 
 app.use(helmet());
 app.use(express.json());
@@ -31,6 +39,9 @@ app.use('/api/transactions', requireLogin, transactionRoutes);
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Không tìm thấy API này' });
 });
+
+// Khi lập trình thì Vite lo phần giao diện
+if (process.env.NODE_ENV === 'production') serveClient(app);
 
 // Mọi lỗi trong các route đều về đây. Express nhận ra hàm xử lý lỗi nhờ đủ 4 tham số
 app.use((err, req, res, next) => {

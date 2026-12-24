@@ -17,7 +17,7 @@ export const test = base.extend({
   },
 });
 
-// Kết nối database thật, chạy xong thì xóa đúng những gì file test này đã tạo
+// Kết nối database test, chạy xong thì xóa đúng những gì file test này đã tạo
 export function useDatabase() {
   const data = createTestData();
   test.beforeAll(() => mongoose.connect(process.env.MONGODB_URI));

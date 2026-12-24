@@ -67,15 +67,24 @@ router.delete('/:id', async (req, res) => {
 
   const { _id, walletId, name } = category;
   if (await Transaction.exists({ walletId, categoryId: _id })) {
-    return res.status(409).json({ message: `"${name}" đang có giao dịch nên không xóa được` });
+    return res.status(409).json(inUse(name));
   }
 
   await Category.deleteOne({ _id });
+  // Có người vừa ghi vào danh mục này trong lúc xóa: đặt danh mục trở lại
+  if (await Transaction.exists({ walletId, categoryId: _id })) {
+    await Category.create(category.toObject());
+    return res.status(409).json(inUse(name));
+  }
   res.status(204).end();
 });
 
 function findDuplicate({ _id, walletId, type, name }) {
   return Category.findOne({ _id: { $ne: _id }, walletId, type, name }).collation(VIETNAMESE);
+}
+
+function inUse(name) {
+  return { message: `"${name}" đang có giao dịch nên không xóa được` };
 }
 
 function duplicateMessage({ hidden }) {

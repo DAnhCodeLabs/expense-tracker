@@ -1,11 +1,10 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
+// Đặt MONGODB_URI sang database test. Server bật ở dưới cũng nhận giá trị này
+import '../server/tests/env.js';
 
 const root = path.join(import.meta.dirname, '..');
-
-// Dùng đúng database và khóa của ứng dụng đang chạy trên máy
-process.loadEnvFile(path.join(root, 'server/.env'));
 
 // Bật thêm một server của chính code này ở cổng khác, vì test cuối cùng cố ý đăng nhập sai
 // tới khi bị chặn. Nếu dùng chung server với npm run dev thì bạn cũng bị chặn 15 phút

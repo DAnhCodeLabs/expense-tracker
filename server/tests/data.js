@@ -11,8 +11,8 @@ import { createPersonalWallet } from '../wallet.js';
 
 export const MODELS = [Budget, Category, Settlement, Transaction, User, Wallet];
 
-// Test chạy trên database thật, nên phải nhớ mình đã tạo gì để xóa đúng những thứ đó.
-// Mỗi file test có một tên miền email ngẫu nhiên, không thể trùng với người dùng thật
+// Các file test chạy cùng lúc trên một database, nên mỗi file phải nhớ mình đã tạo gì để
+// chỉ xóa đúng những thứ đó. Mỗi file có một tên miền email ngẫu nhiên để không trùng nhau
 export function createTestData() {
   const domain = `${randomUUID()}.test`;
   const ids = [];

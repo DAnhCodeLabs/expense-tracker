@@ -19,10 +19,17 @@ const INCOME_CATEGORIES = [
 
 export async function createPersonalWallet(userId) {
   const wallet = await Wallet.create({ type: 'personal', members: [userId] });
-  await Category.insertMany([
-    ...EXPENSE_CATEGORIES.map(([name, icon]) => ({ walletId: wallet._id, name, icon, type: 'expense' })),
-    ...INCOME_CATEGORIES.map(([name, icon]) => ({ walletId: wallet._id, name, icon, type: 'income' })),
-  ]);
+  try {
+    await Category.insertMany([
+      ...EXPENSE_CATEGORIES.map(([name, icon]) => ({ walletId: wallet._id, name, icon, type: 'expense' })),
+      ...INCOME_CATEGORIES.map(([name, icon]) => ({ walletId: wallet._id, name, icon, type: 'income' })),
+    ]);
+  } catch (err) {
+    // Không để lại ví thiếu danh mục
+    await Category.deleteMany({ walletId: wallet._id });
+    await Wallet.deleteOne({ _id: wallet._id });
+    throw err;
+  }
   return wallet;
 }
 

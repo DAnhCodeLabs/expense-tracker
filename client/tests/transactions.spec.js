@@ -195,6 +195,15 @@ test('xóa: hỏi trước, giữ lại được, xóa thật thì mất hẳn',
   expect(await Transaction.countDocuments({ walletId: user.wallet._id })).toBe(1);
 });
 
+test('tháng trống: chọn Thu rồi về Tất cả thì không còn báo đang lọc', async ({ page }) => {
+  await open(page);
+  await filterBy(page, 'Thu');
+  await expect(list(page)).toContainText('Không tìm thấy khoản nào');
+  await filterBy(page, 'Tất cả');
+  await expect(list(page)).toContainText('Tháng này chưa có khoản nào');
+  await expect(page.getByRole('button', { name: 'Bỏ lọc' })).toHaveCount(0);
+});
+
 test('lọc theo loại, danh mục, ghi chú, rồi bỏ lọc', async ({ page }) => {
   await seed(
     ['Ăn uống', 50000, 'Phở sáng'],

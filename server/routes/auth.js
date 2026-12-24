@@ -23,16 +23,19 @@ const loginSchema = z.object({
   password: z.string('Hãy nhập mật khẩu').min(1, 'Hãy nhập mật khẩu'),
 });
 
-// Chống dò mật khẩu và tạo tài khoản hàng loạt
-const limiter = rateLimit({
+const LIMIT = {
   windowMs: 15 * 60 * 1000,
   limit: 10,
   message: { message: 'Bạn thử quá nhiều lần. Hãy đợi 15 phút rồi thử lại' },
-});
+};
+// Chống tạo tài khoản hàng loạt
+const registerLimiter = rateLimit(LIMIT);
+// Chống dò mật khẩu. Đăng nhập đúng thì không tính lượt
+const loginLimiter = rateLimit({ ...LIMIT, skipSuccessfulRequests: true });
 
 const router = Router();
 
-router.post('/register', limiter, async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
   const { name, email, password } = registerSchema.parse(req.body);
 
   if (await User.exists({ email })) {
@@ -52,7 +55,7 @@ router.post('/register', limiter, async (req, res) => {
   res.status(201).json({ name: user.name, email: user.email });
 });
 
-router.post('/login', limiter, async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
 
   const user = await User.findOne({ email }).select('+passwordHash');
