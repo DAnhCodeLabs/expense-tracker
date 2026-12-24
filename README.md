@@ -65,6 +65,21 @@ Cần có [Node.js](https://nodejs.org) 22.12 trở lên và [MongoDB](https://w
 
 Mở http://localhost:5173. Dữ liệu MongoDB nằm trong thư mục `.local/db` của dự án.
 
+## Chạy tiếp trên máy khác
+
+Máy đã có sẵn dự án thì kéo bản mới về:
+
+```bash
+git pull
+npm install
+npm run dev
+```
+
+Những thứ **không** nằm trên GitHub, mỗi máy có riêng:
+
+- **File `server/.env`:** nếu server báo `JWT_SECRET cần ít nhất 32 ký tự`, tạo khóa mới theo bước 2 ở trên.
+- **Dữ liệu:** tài khoản và giao dịch nằm trong `.local/db`. Muốn mang theo thì tắt ứng dụng ở cả hai máy rồi chép cả thư mục này sang. Bản MongoDB ở máy nhận phải bằng hoặc mới hơn. Thư mục này chứa dữ liệu cá nhân, đừng đưa lên GitHub.
+
 ## Kiểm thử
 
 Mở terminal thứ hai trong khi `npm run dev` đang chạy:
