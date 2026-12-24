@@ -381,6 +381,20 @@ Mục tiêu: người mới học lập trình web đọc vào là hiểu. Có n
 - File dài quá khoảng 200 dòng thì xem lại để tách
 - Không lồng thư mục quá sâu. Phần chỉ một trang dùng thì để trong thư mục của trang đó
 
+**Khi sửa lỗi**
+
+- Tìm ra nguyên nhân thật trước, rồi sửa đúng chỗ gây lỗi. Không che lỗi bằng cách viết thêm code ở chỗ khác
+- Làm tới khi hết hẳn lỗi đó. Có test báo lỗi với code cũ và đạt với code mới
+- Không tiện tay sửa chỗ không liên quan. Thấy vấn đề khác thì báo lại, làm riêng
+
+**Khi làm tính năng mới**
+
+- Trước khi viết, tìm trong `components`, `utils` và các trang đã có xem dùng lại được gì
+- Có sẵn thì dùng lại. Gần giống thì sửa nhẹ cái cũ để dùng chung, không chép ra bản thứ hai
+- Chỉ viết đúng phần được yêu cầu, không thêm thứ chưa ai cần
+
+**Trước khi báo xong:** đọc lại toàn bộ thay đổi, xóa phần thừa và phần trùng, rồi chạy kiểm tra.
+
 **Mỗi tính năng phải có đủ, không được bỏ để cho gọn**
 
 - Nghiệp vụ đúng và đủ theo mục 5, kể cả trường hợp hiếm: số 0, số rất lớn, cuối tháng, sang năm mới
