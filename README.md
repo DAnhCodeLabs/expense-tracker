@@ -116,3 +116,7 @@ Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API:
 - **Phân quyền:** API danh mục và giao dịch luôn kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
 - **Ràng buộc ở database:** mỗi người một ví cá nhân, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
 - **Dễ tiếp cận:** dùng được bằng bàn phím, tôn trọng cài đặt giảm chuyển động, màu biểu đồ phân biệt được với người mù màu.
+
+## Ghi chú
+
+Dự án có sự hỗ trợ của Claude.
