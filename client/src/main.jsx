@@ -9,7 +9,7 @@ import 'dayjs/locale/vi';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import App from './App.jsx';
-import ErrorBoundary from './ErrorBoundary.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './index.css';
 
 dayjs.locale('vi');

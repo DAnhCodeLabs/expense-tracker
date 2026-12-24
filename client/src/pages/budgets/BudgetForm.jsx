@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { App, Button, Form, Modal } from 'antd';
-import { api } from '../api.js';
-import { CategoryIcon } from '../categories/icons.jsx';
-import { formatMoney } from '../format.js';
-import MoneyField from '../MoneyField.jsx';
-import { describeCarried } from './status.js';
+import { api } from '../../utils/api.js';
+import { CategoryIcon } from '../../components/CategoryIcon.jsx';
+import { formatMoney } from '../../utils/format.js';
+import MoneyField from '../../components/MoneyField.jsx';
+import { describeCarried } from '../../utils/budgetStatus.js';
 
 // Hộp thoại đặt, sửa, bỏ hạn mức của một danh mục từ tháng đang xem
 export default function BudgetForm({ open, budget, category, month, onClose, onSaved }) {

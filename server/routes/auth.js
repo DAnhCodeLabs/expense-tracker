@@ -2,9 +2,9 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import { endSession, requireLogin, startSession } from '../auth.js';
+import { endSession, requireLogin, startSession } from '../middlewares/auth.js';
 import User from '../models/User.js';
-import { createPersonalWallet } from '../wallet.js';
+import { createPersonalWallet } from '../utils/wallet.js';
 
 const email = z.string('Hãy nhập email').trim().toLowerCase().pipe(z.email('Email không hợp lệ'));
 

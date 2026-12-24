@@ -6,9 +6,9 @@ import {
   PlusOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
-import { api, download, loadCategories } from '../api.js';
-import MonthPicker from '../MonthPicker.jsx';
-import { withTransition } from '../transition.js';
+import { api, download, loadCategories } from '../../utils/api.js';
+import MonthPicker from '../../components/MonthPicker.jsx';
+import { withTransition } from '../../utils/transition.js';
 import MonthCard from './MonthCard.jsx';
 import TransactionForm from './TransactionForm.jsx';
 import TransactionList from './TransactionList.jsx';

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Button, Result, Skeleton } from 'antd';
-import { api, loadCategories } from '../api.js';
-import { Rosette } from '../Brand.jsx';
-import { CategoryIcon } from '../categories/icons.jsx';
-import { formatMoney } from '../format.js';
-import MonthPicker from '../MonthPicker.jsx';
-import ProgressBar from '../ProgressBar.jsx';
-import { stagger, withTransition } from '../transition.js';
+import { api, loadCategories } from '../../utils/api.js';
+import Rosette from '../../components/Rosette.jsx';
+import { CategoryIcon } from '../../components/CategoryIcon.jsx';
+import { formatMoney } from '../../utils/format.js';
+import MonthPicker from '../../components/MonthPicker.jsx';
+import ProgressBar from '../../components/ProgressBar.jsx';
+import { stagger, withTransition } from '../../utils/transition.js';
 import BudgetForm from './BudgetForm.jsx';
-import { describeBudget, describeCarried } from './status.js';
+import { describeBudget, describeCarried } from '../../utils/budgetStatus.js';
 
 const sum = (items, key) => items.reduce((total, item) => total + item[key], 0);
 

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Button, Result, Spin } from 'antd';
-import { api } from './api.js';
-import AppLayout from './AppLayout.jsx';
-import AuthLayout from './auth/AuthLayout.jsx';
-import Login from './auth/Login.jsx';
-import Register from './auth/Register.jsx';
-import Home from './Home.jsx';
-import { Budgets, Categories, Transactions } from './pages.js';
+import { api } from './utils/api.js';
+import AppLayout from './components/AppLayout.jsx';
+import AuthLayout from './pages/auth/AuthLayout.jsx';
+import Login from './pages/auth/Login.jsx';
+import Register from './pages/auth/Register.jsx';
+import Home from './pages/home/Home.jsx';
+import { Budgets, Categories, Transactions } from './pages/lazyPages.js';
 
 export default function App() {
   // undefined: chưa biết, null: chưa đăng nhập

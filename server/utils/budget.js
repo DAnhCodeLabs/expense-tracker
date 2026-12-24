@@ -1,7 +1,7 @@
 import { nextMonth } from './fields.js';
-import Budget from './models/Budget.js';
-import Category from './models/Category.js';
-import Transaction from './models/Transaction.js';
+import Budget from '../models/Budget.js';
+import Category from '../models/Category.js';
+import Transaction from '../models/Transaction.js';
 
 // Ngân sách của mọi danh mục chi trong một tháng.
 // limit: hạn mức, null là chưa đặt. carried: phần dư (dương) hoặc vượt (âm) từ tháng trước.

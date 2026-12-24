@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Segmented } from 'antd';
 import { BellFilled, HeartFilled } from '@ant-design/icons';
-import { Logo, Rosette } from '../Brand.jsx';
-import { formatMoney } from '../format.js';
+import Logo from '../../components/Logo.jsx';
+import Rosette from '../../components/Rosette.jsx';
+import { formatMoney } from '../../utils/format.js';
 
 const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 

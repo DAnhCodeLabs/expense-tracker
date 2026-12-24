@@ -1,7 +1,7 @@
 import path from 'node:path';
 import express from 'express';
 
-const DIST = path.join(import.meta.dirname, '..', 'client', 'dist');
+const DIST = path.join(import.meta.dirname, '..', '..', 'client', 'dist');
 
 // Phục vụ bản build của React, để giao diện và API cùng một địa chỉ. Đặt sau mọi API
 export function serveClient(app, root = DIST) {

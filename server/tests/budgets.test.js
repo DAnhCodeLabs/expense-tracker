@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { before, beforeEach, test } from 'node:test';
 import request from 'supertest';
 import { app } from '../app.js';
-import { latestDate, nextMonth } from '../fields.js';
+import { latestDate, nextMonth } from '../utils/fields.js';
 import Budget from '../models/Budget.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';

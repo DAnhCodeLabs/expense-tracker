@@ -1,4 +1,4 @@
-import { formatMoney } from '../format.js';
+import { formatMoney } from './format.js';
 
 // Tình trạng một ngân sách. level: ok, near (từ 80%), over (đã hết hoặc vượt)
 export function describeBudget({ available, spent }) {

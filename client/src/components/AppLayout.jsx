@@ -8,9 +8,10 @@ import {
   PieChartOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
-import { api } from './api.js';
-import { Logo, Rosette } from './Brand.jsx';
-import { preloadPages } from './pages.js';
+import { api } from '../utils/api.js';
+import Logo from './Logo.jsx';
+import Rosette from './Rosette.jsx';
+import { preloadPages } from '../pages/lazyPages.js';
 
 const PAGES = [
   { path: '/', label: 'Tổng quan', icon: <HomeOutlined /> },

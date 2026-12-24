@@ -2,13 +2,13 @@
 
 Ứng dụng web ghi lại thu chi hằng ngày. Dùng một mình với ví cá nhân, và khi có đôi thì mở thêm ví chung để biết ai đã trả gì, ai cần gửi ai bao nhiêu.
 
-![Trang đăng nhập](docs/dang-nhap.png)
+![Trang đăng nhập](docs/images/dang-nhap.png)
 
-![Trang giao dịch](docs/giao-dich.png)
+![Trang giao dịch](docs/images/giao-dich.png)
 
 | Danh mục trên máy tính | Trên điện thoại |
 |---|---|
-| ![Trang danh mục](docs/danh-muc.png) | <img src="docs/dien-thoai.png" alt="Trang giao dịch trên điện thoại" width="220"> |
+| ![Trang danh mục](docs/images/danh-muc.png) | <img src="docs/images/dien-thoai.png" alt="Trang giao dịch trên điện thoại" width="220"> |
 
 ## Tính năng
 
@@ -90,31 +90,39 @@ Máy chủ phục vụ luôn giao diện, mở http://localhost:5000. Khi đưa 
 ## Cấu trúc
 
 ```text
-client/
-├── src/auth/         Trang đăng nhập, đăng ký
-├── src/categories/   Trang danh mục
-├── src/transactions/ Trang giao dịch
-├── src/budgets/      Trang ngân sách
-├── src/App.jsx       Danh sách các trang và đường dẫn
-├── src/AppLayout.jsx Khung chung: menu, nút đăng xuất
-├── src/api.js        Gọi API của server
-└── tests/            Test trên trình duyệt
-server/
-├── models/           Khai báo dữ liệu
-├── routes/           Các API
-├── tests/            Test API và model
-├── auth.js           Kiểm tra đăng nhập
-├── budget.js         Tính ngân sách và phần chuyển sang tháng sau
-├── client.js         Phục vụ giao diện khi chạy thật
-├── excel.js          Tạo file Excel
-├── fields.js         Kiểm tra dữ liệu dùng chung: mã, tháng, số tiền
-└── wallet.js         Tạo ví, kiểm tra thành viên của ví
-docs/                 Ảnh chụp màn hình
+client/                  Giao diện (React)
+├── src/
+│   ├── main.jsx         Điểm bắt đầu của giao diện
+│   ├── App.jsx          Danh sách các trang và đường dẫn
+│   ├── index.css        Màu sắc, font chữ, hiệu ứng
+│   ├── pages/           Mỗi trang một thư mục
+│   │   ├── auth/        Đăng nhập, đăng ký
+│   │   ├── home/        Tổng quan
+│   │   ├── transactions/  Giao dịch
+│   │   ├── budgets/     Ngân sách
+│   │   └── categories/  Danh mục
+│   ├── components/      Phần giao diện nhiều trang dùng chung
+│   └── utils/           Hàm hỗ trợ: gọi API, định dạng tiền
+└── tests/               Test trên trình duyệt
+
+server/                  Máy chủ (Express)
+├── index.js             Điểm bắt đầu: kết nối database, mở cổng
+├── app.js               Ghép các API lại với nhau
+├── start-mongodb.js     Bật MongoDB khi chạy trên máy
+├── routes/              Các API
+├── models/              Khai báo dữ liệu
+├── middlewares/         Kiểm tra đăng nhập trước khi vào API
+├── utils/               Hàm hỗ trợ: tính ngân sách, tạo ví, xuất Excel
+└── tests/               Test API và dữ liệu
+
+docs/                    Bản thiết kế và ảnh chụp màn hình
 ```
 
-Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API: [THIET-KE.md](THIET-KE.md).
+**Tìm code ở đâu?** Ví dụ trang Ngân sách: giao diện ở `client/src/pages/budgets/`, API ở `server/routes/budgets.js`, dữ liệu ở `server/models/Budget.js`.
 
-Code trong dự án ưu tiên đơn giản, dễ hiểu cho người mới học: xem [Quy tắc viết code](THIET-KE.md#14-quy-tắc-viết-code).
+Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API: [docs/THIET-KE.md](docs/THIET-KE.md).
+
+Code trong dự án ưu tiên đơn giản, dễ hiểu cho người mới học: xem [Quy tắc viết code](docs/THIET-KE.md#14-quy-tắc-viết-code).
 
 ## Vài điểm kỹ thuật
 

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
 import { App, Button, DatePicker, Form, Input, Modal, Segmented } from 'antd';
-import { CategoryIcon } from '../categories/icons.jsx';
-import { api } from '../api.js';
-import { describeBudget } from '../budgets/status.js';
-import { formatMoney } from '../format.js';
-import MoneyField from '../MoneyField.jsx';
+import { CategoryIcon } from '../../components/CategoryIcon.jsx';
+import { api } from '../../utils/api.js';
+import { describeBudget } from '../../utils/budgetStatus.js';
+import { formatMoney } from '../../utils/format.js';
+import MoneyField from '../../components/MoneyField.jsx';
 
 // Hộp thoại dùng chung cho ghi mới và sửa. transaction có id là sửa
 export default function TransactionForm({ open, transaction, walletId, categories, onClose, onSaved }) {

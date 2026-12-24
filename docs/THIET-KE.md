@@ -141,7 +141,7 @@ flowchart LR
 
 Giao diện và API luôn cùng một địa chỉ, nên cookie hoạt động đơn giản và không cần cấu hình CORS. Khi lập trình, Vite chuyển các lời gọi `/api` sang Express. Khi chạy bằng `npm start`, Express phục vụ luôn bản build của React.
 
-Mỗi file trong `routes` là một nhóm API. Phần dùng chung nằm ở `auth.js` (đăng nhập), `wallet.js` (kiểm tra thành viên của ví) và `excel.js` (tạo file Excel).
+Mỗi file trong `routes` là một nhóm API. Kiểm tra đăng nhập nằm ở `middlewares/auth.js`. Hàm dùng chung nằm ở `utils`, ví dụ `wallet.js` (kiểm tra thành viên của ví) và `excel.js` (tạo file Excel).
 
 ## 7. Cơ sở dữ liệu
 
@@ -373,7 +373,8 @@ Mục tiêu: người mới học lập trình web đọc vào là hiểu. Có n
 
 **Thư mục và file**
 
-- Mỗi trang một thư mục, tên thư mục là tên chức năng: `transactions`, `budgets`, `categories`
+- Giao diện (`client/src`): mỗi trang một thư mục trong `pages`; phần nhiều trang dùng chung để ở `components`; hàm hỗ trợ không vẽ giao diện để ở `utils`
+- Máy chủ (`server`): API ở `routes`, dữ liệu ở `models`, bước kiểm tra trước API ở `middlewares`, hàm hỗ trợ ở `utils`
 - Nhìn tên file là đoán được bên trong có gì. Mỗi file một nhiệm vụ
 - File dài quá khoảng 200 dòng thì xem lại để tách
 - Không lồng thư mục quá sâu. Phần chỉ một trang dùng thì để trong thư mục của trang đó

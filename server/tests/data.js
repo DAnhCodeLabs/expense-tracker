@@ -7,7 +7,7 @@ import Settlement from '../models/Settlement.js';
 import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import Wallet from '../models/Wallet.js';
-import { createPersonalWallet } from '../wallet.js';
+import { createPersonalWallet } from '../utils/wallet.js';
 
 export const MODELS = [Budget, Category, Settlement, Transaction, User, Wallet];
 

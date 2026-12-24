@@ -3,7 +3,7 @@ import { z } from 'zod';
 import Budget from '../models/Budget.js';
 import Category, { VIETNAMESE } from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
-import { findMyCategory, findMyWallet } from '../wallet.js';
+import { findMyCategory, findMyWallet } from '../utils/wallet.js';
 
 const name = z
   .string('Hãy nhập tên danh mục')

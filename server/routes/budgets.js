@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getBudgets } from '../budget.js';
-import { amount, id, latestDate, month, nextMonth } from '../fields.js';
+import { getBudgets } from '../utils/budget.js';
+import { amount, id, latestDate, month, nextMonth } from '../utils/fields.js';
 import Budget from '../models/Budget.js';
-import { findMyCategory, findMyWallet } from '../wallet.js';
+import { findMyCategory, findMyWallet } from '../utils/wallet.js';
 
 // Đặt trước được cho tháng sau, không xa hơn
 const budgetMonth = month

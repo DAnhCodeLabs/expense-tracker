@@ -2,9 +2,9 @@ import { useState } from 'react';
 import dayjs from 'dayjs';
 import { Button } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
-import { CategoryIcon } from '../categories/icons.jsx';
-import { formatSigned } from '../format.js';
-import { stagger } from '../transition.js';
+import { CategoryIcon } from '../../components/CategoryIcon.jsx';
+import { formatSigned } from '../../utils/format.js';
+import { stagger } from '../../utils/transition.js';
 
 // Danh mục vừa được tạo ở nơi khác sau khi trang này đã tải
 const UNKNOWN_CATEGORY = { name: 'Danh mục khác', icon: 'other' };

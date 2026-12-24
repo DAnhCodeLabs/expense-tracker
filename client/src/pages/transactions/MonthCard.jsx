@@ -1,6 +1,6 @@
-import { Rosette } from '../Brand.jsx';
-import { formatMoney } from '../format.js';
-import ProgressBar from '../ProgressBar.jsx';
+import Rosette from '../../components/Rosette.jsx';
+import { formatMoney } from '../../utils/format.js';
+import ProgressBar from '../../components/ProgressBar.jsx';
 
 // Tổng kết tháng, trông như một tờ tiền. Đang tải thì chừa sẵn chỗ cho số
 export default function MonthCard({ income = 0, expense = 0, isLoading }) {

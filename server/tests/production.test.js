@@ -6,7 +6,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import express from 'express';
 import request from 'supertest';
-import { serveClient } from '../client.js';
+import { serveClient } from '../utils/serveClient.js';
 import { useDatabase } from './database.js';
 
 // app.js đọc hai biến này khi được nạp, nên phải đặt trước

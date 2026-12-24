@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { App, Form, Input, Modal, Segmented } from 'antd';
-import { api } from '../api.js';
-import { CategoryIcon, ICONS } from './icons.jsx';
+import { api } from '../../utils/api.js';
+import { CategoryIcon, ICONS } from '../../components/CategoryIcon.jsx';
 
 const EMPTY = { name: '', type: 'expense', icon: 'other' };
 

@@ -1,5 +1,5 @@
 import { Button, Form, InputNumber } from 'antd';
-import { formatMoney } from './format.js';
+import { formatMoney } from '../utils/format.js';
 
 const MAX_AMOUNT = 999_999_999_999;
 

@@ -7,10 +7,10 @@ import {
   EyeOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { api, loadCategories } from '../api.js';
-import { stagger, withTransition } from '../transition.js';
+import { api, loadCategories } from '../../utils/api.js';
+import { stagger, withTransition } from '../../utils/transition.js';
 import CategoryForm from './CategoryForm.jsx';
-import { CategoryIcon } from './icons.jsx';
+import { CategoryIcon } from '../../components/CategoryIcon.jsx';
 
 // Cao tối thiểu bằng 2 hàng, để tiêu đề không nhảy khi chuyển giữa khoản chi và khoản thu
 const GRID = 'grid min-h-48 grid-cols-4 content-start gap-2 roomy:min-h-57 sm:min-h-85! sm:gap-5';

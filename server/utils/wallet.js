@@ -1,5 +1,5 @@
-import Category from './models/Category.js';
-import Wallet from './models/Wallet.js';
+import Category from '../models/Category.js';
+import Wallet from '../models/Wallet.js';
 
 // Danh mục có sẵn khi tạo ví: tên và biểu tượng
 const EXPENSE_CATEGORIES = [

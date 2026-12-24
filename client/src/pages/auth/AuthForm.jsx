@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Button, Form } from 'antd';
-import { api } from '../api.js';
+import { api } from '../../utils/api.js';
 
 // Phần giống nhau của hai trang: gửi form, hiện lỗi, trạng thái đang gửi
 export default function AuthForm({ title, description, path, submitText, onSuccess, children }) {
