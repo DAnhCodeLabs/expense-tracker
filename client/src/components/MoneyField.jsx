@@ -4,7 +4,7 @@ import { formatMoney } from '../utils/format.js';
 const MAX_AMOUNT = 999_999_999_999;
 
 // Ô nhập số tiền cỡ lớn kèm gợi ý, dùng trong form. Tên trường là amount
-export default function MoneyField({ form, label }) {
+export default function MoneyField({ form, label, min = 1 }) {
   return (
     <>
       <Form.Item
@@ -17,7 +17,7 @@ export default function MoneyField({ form, label }) {
           placeholder="0"
           inputMode="numeric"
           controls={false}
-          min={1}
+          min={min}
           max={MAX_AMOUNT}
           precision={0}
           // Chữ "đ" ẩn bên trái để số tiền vẫn nằm chính giữa

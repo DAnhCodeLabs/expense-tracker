@@ -7,6 +7,11 @@ export function stagger(index) {
   return `${Math.min(index, 8) * 30}ms`;
 }
 
+// Người dùng đã tắt hiệu ứng chuyển động trong máy
+export function isMotionOff() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 // Đổi danh sách và cho các dòng trượt từ chỗ cũ tới chỗ mới. Cách làm:
 // 1. Ghi lại vị trí cũ  2. Đổi danh sách  3. Ghi lại vị trí mới  4. Trượt từ cũ tới mới
 // Dòng nào muốn trượt thì đặt thuộc tính data-slide với một mã riêng.
@@ -14,8 +19,7 @@ export function stagger(index) {
 // Không dùng View Transitions có sẵn của trình duyệt: nó vẽ các dòng lên trên cả trang,
 // nên những dòng đang khuất trong khung cuộn sẽ đè lên menu
 export function withTransition(change) {
-  const isMotionOff = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isMotionOff) {
+  if (isMotionOff()) {
     change();
     return;
   }

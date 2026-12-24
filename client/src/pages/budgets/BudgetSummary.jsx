@@ -1,5 +1,5 @@
+import BanknoteCard from '../../components/BanknoteCard.jsx';
 import ProgressBar from '../../components/ProgressBar.jsx';
-import Rosette from '../../components/Rosette.jsx';
 import { describeBudget, getSpentPercent } from '../../utils/budgetStatus.js';
 import { formatMoney } from '../../utils/format.js';
 
@@ -22,17 +22,7 @@ export default function BudgetSummary({ budgets, isLoading }) {
   const percent = isEmpty ? 0 : getSpentPercent({ available, spent });
 
   return (
-    <section
-      aria-label="Tổng ngân sách"
-      className="relative isolate shrink-0 animate-rise overflow-hidden rounded-3xl bg-ink px-4 py-3 text-center text-white shadow-lg shadow-ink/20 tall:py-5"
-    >
-      <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,#0b5c8a_0%,transparent_60%)]" />
-        <div className="absolute inset-0 flex items-center justify-center text-sky-300/25">
-          <Rosette className="w-96" />
-        </div>
-      </div>
-
+    <BanknoteCard label="Tổng ngân sách">
       {/* Ba cột rộng bằng nhau, để chữ đứng yên khi số thật về. Số cực dài thì tự xuống hàng */}
       <div className="flex flex-wrap gap-x-2 gap-y-1">
         <Figure label="Được tiêu" amount={available} isLoading={isLoading} />
@@ -51,7 +41,7 @@ export default function BudgetSummary({ budgets, isLoading }) {
       >
         {describeTotal(budgets.length, overCount, available - spent)}
       </p>
-    </section>
+    </BanknoteCard>
   );
 }
 

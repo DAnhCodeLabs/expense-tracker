@@ -16,6 +16,12 @@ export const amount = z
   .min(1, 'Số tiền phải lớn hơn 0')
   .max(999_999_999_999, 'Số tiền quá lớn');
 
+// Số tiền ban đầu của ví: giống amount nhưng cho phép 0đ
+export const openingBalance = z
+  .int('Số tiền phải là số nguyên')
+  .min(0, 'Số tiền không được âm')
+  .max(999_999_999_999, 'Số tiền quá lớn');
+
 // Hôm nay theo múi giờ sớm nhất thế giới (UTC+14), để không chặn nhầm người ở nước khác
 export function latestDate() {
   return new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -27,4 +33,21 @@ export function nextMonth(value) {
   return monthNumber === 12
     ? `${String(year + 1).padStart(4, '0')}-01`
     : `${value.slice(0, 4)}-${String(monthNumber + 1).padStart(2, '0')}`;
+}
+
+// Tháng liền trước, ví dụ 2027-01 thành 2026-12
+export function previousMonth(value) {
+  const [year, monthNumber] = value.split('-').map(Number);
+  return monthNumber === 1
+    ? `${String(year - 1).padStart(4, '0')}-12`
+    : `${value.slice(0, 4)}-${String(monthNumber - 1).padStart(2, '0')}`;
+}
+
+// Các tháng từ first tới last, tính cả hai đầu
+export function listMonths(first, last) {
+  const months = [];
+  for (let month = first; month <= last; month = nextMonth(month)) {
+    months.push(month);
+  }
+  return months;
 }

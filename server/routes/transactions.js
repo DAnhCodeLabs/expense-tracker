@@ -8,7 +8,7 @@ import {
   filterByMonth,
   filterByQuery,
   getDayTotals,
-  getMonthTotals,
+  getTotals,
 } from '../utils/transactionQueries.js';
 import { findMyCategory, findMyWallet } from '../utils/wallet.js';
 
@@ -42,7 +42,8 @@ router.get('/', async (req, res) => {
 
   const filter = filterByQuery(query);
   const [{ income, expense }, { count, dayTotals }, items] = await Promise.all([
-    getMonthTotals(walletId, month),
+    // Tổng của cả tháng, không phụ thuộc bộ lọc
+    getTotals(filterByMonth(walletId, month)),
     getDayTotals(filter),
     Transaction.find(filter)
       .sort({ date: -1, _id: -1 })

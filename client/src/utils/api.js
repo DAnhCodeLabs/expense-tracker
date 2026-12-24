@@ -38,9 +38,14 @@ export async function download(path, fileName) {
   URL.revokeObjectURL(url);
 }
 
+// Mã ví cá nhân của người đang đăng nhập
+export async function loadWalletId() {
+  const wallets = await api('/wallets');
+  return wallets.find((wallet) => wallet.type === 'personal').id;
+}
+
 // Ví cá nhân và các danh mục trong đó, kể cả danh mục đang ẩn
 export async function loadCategories() {
-  const wallets = await api('/wallets');
-  const { id: walletId } = wallets.find((wallet) => wallet.type === 'personal');
+  const walletId = await loadWalletId();
   return { walletId, categories: await api(`/categories?walletId=${walletId}`) };
 }

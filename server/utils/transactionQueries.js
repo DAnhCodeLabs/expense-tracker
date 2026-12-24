@@ -14,10 +14,10 @@ export function filterByQuery({ walletId, month, type, categoryId, q }) {
   return filter;
 }
 
-// Tổng thu và tổng chi của cả tháng, không phụ thuộc bộ lọc
-export async function getMonthTotals(walletId, month) {
+// Tổng thu và tổng chi của những khoản khớp với filter
+export async function getTotals(filter) {
   const rows = await Transaction.aggregate([
-    { $match: filterByMonth(walletId, month) },
+    { $match: filter },
     { $group: { _id: '$type', total: { $sum: '$amount' } } },
   ]);
 
@@ -48,6 +48,27 @@ export async function getDayTotals(filter) {
     count += row.count;
   }
   return { count, dayTotals };
+}
+
+// Tổng của từng danh mục trong từng tháng, từ firstMonth tới lastMonth.
+// Trả về một hàm để tra: getTotal(categoryId, month), không có khoản nào thì là 0
+export async function getCategoryTotals(walletId, firstMonth, lastMonth) {
+  const rows = await Transaction.aggregate([
+    { $match: { walletId, date: { $gte: `${firstMonth}-01`, $lte: `${lastMonth}-31` } } },
+    {
+      $group: {
+        // 7 ký tự đầu của ngày là tháng: 2026-12-24 thành 2026-12
+        _id: { categoryId: '$categoryId', month: { $substrBytes: ['$date', 0, 7] } },
+        total: { $sum: '$amount' },
+      },
+    },
+  ]);
+
+  const totals = new Map();
+  for (const row of rows) {
+    totals.set(`${row._id.categoryId} ${row._id.month}`, row.total);
+  }
+  return (categoryId, month) => totals.get(`${categoryId} ${month}`) ?? 0;
 }
 
 // Để dấu chấm, dấu hỏi... trong từ khóa được hiểu là chữ thường, không phải ký hiệu tìm kiếm

@@ -114,6 +114,7 @@ Thành viên ví đôi cũng là người dùng, nên vẫn có đủ các chứ
 | QT17 | Trong ví đôi, người ghi giao dịch là người đã trả. Mọi khoản chia đôi 50/50 |
 | QT18 | Số tiền cần gửi luôn được tính từ giao dịch và thanh toán, không lưu lại. Ứng dụng chỉ ghi nhận, không chuyển tiền thật |
 | QT19 | Số dư hiện có của ví cá nhân = số tiền ban đầu + mọi khoản thu - mọi khoản chi, cộng dồn qua các tháng. Luôn được tính, không lưu lại. Âm thì cảnh báo: có thể đang nợ hoặc ghi thiếu khoản thu |
+| QT23 | Tổng quan so tháng đang chạy với cùng số ngày của tháng trước, ví dụ 1–24/12 với 1–24/11, vì tháng chưa hết. Các tháng đã qua so với cả tháng trước |
 | QT20 | Số tiền ban đầu do người dùng tự nhập và sửa được, là số nguyên từ 0đ, chưa nhập thì tính là 0đ. Ví đôi không có |
 
 **Cách tính chia tiền**
@@ -165,7 +166,7 @@ erDiagram
     string type "personal hoặc couple"
     ObjectId[] members
     string inviteCode "chỉ có khi đang chờ người kia"
-    int openingBalance "số tiền ban đầu, thêm ở bước 7"
+    int openingBalance "số tiền ban đầu, chỉ ví cá nhân"
   }
   CATEGORY {
     ObjectId _id
@@ -214,7 +215,7 @@ erDiagram
 
 ## 8. API
 
-Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; các API từ bước 6 trở về trước đã có.
+Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; các API từ bước 7 trở về trước đã có.
 
 | Phương thức | Đường dẫn | Công dụng | Bước |
 |---|---|---|---|
@@ -239,8 +240,7 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | GET | `/budgets?walletId=&month=` | Hạn mức, phần chuyển từ tháng trước, số được tiêu và đã chi của mọi danh mục chi | 6 |
 | PUT | `/budgets` | Đặt hạn mức từ một tháng trở đi | 6 |
 | DELETE | `/budgets/:categoryId?month=` | Bỏ hạn mức từ một tháng trở đi | 6 |
-| GET | `/stats/summary?walletId=&month=` | Số dư hiện có, tổng thu, chi, chi theo danh mục, theo người | 7 |
-| GET | `/stats/trend?walletId=&months=6` | Thu và chi từng tháng | 7 |
+| GET | `/stats?walletId=&today=` | Số tiền ban đầu, số dư hiện có; thu, chi và các danh mục đã chi của 6 tháng gần nhất, kèm số của tháng trước để so sánh | 7 |
 | GET | `/settlements?walletId=` | Ai cần gửi ai bao nhiêu, và lịch sử thanh toán | 9 |
 | POST | `/settlements` | Ghi nhận mình đã gửi tiền | 9 |
 | DELETE | `/settlements/:id` | Xóa khoản mình ghi nhầm | 9 |
@@ -275,7 +275,7 @@ Máy tính có menu bên trái, điện thoại có menu dưới đáy. Từ bư
 
 | Màn hình | Ví cá nhân | Ví đôi |
 |---|---|---|
-| Tổng quan | Số dư hiện có, thu, chi, chênh lệch, biểu đồ | Tổng chi, mỗi người trả bao nhiêu, biểu đồ |
+| Tổng quan | Số dư hiện có; thu, chi, chênh lệch so với tháng trước; biểu đồ 6 tháng; chi vào đâu | Tổng chi, mỗi người trả bao nhiêu, biểu đồ |
 | Giao dịch | Có | Có, kèm tên người trả |
 | Ngân sách | Có | Có |
 | Danh mục | Có | Có |
@@ -309,11 +309,11 @@ Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn 
 - Bấm hoặc nhấn Enter hai lần liền chỉ ghi một lần; kết quả về trễ không đè lên kết quả mới
 - Mất mạng, server lỗi, hết phiên đăng nhập
 - Ngân sách: các mốc 80% và 100%; dư cộng, vượt trừ qua nhiều tháng và qua năm mới; đổi, bỏ hạn mức giữa chừng
+- Tổng quan: số dư khi sửa, xóa khoản cũ và khi đổi số tiền ban đầu; so sánh cùng kỳ, qua năm mới, tháng ngắn ngày
 - Vừa một màn hình, căn giữa, không tràn chữ ở nhiều cỡ từ 320px đến 1920px; dùng được bằng bàn phím và khi tắt hiệu ứng
 
 **Cần kiểm tra ở các bước sau**
 
-- Số dư hiện có khi sửa, xóa khoản cũ
 - Mã mời không dùng được lần hai; rời ví thì mất quyền xem ngay; người yêu không thấy ví cá nhân của nhau
 - Tính đúng số tiền cần gửi, kể cả sau khi thanh toán và khi số tiền lẻ
 
@@ -330,7 +330,7 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 - [x] Bước 4: Danh mục
 - [x] Bước 5: Giao dịch
 - [x] Bước 6: Ngân sách
-- [ ] Bước 7: Tổng quan, số dư hiện có, biểu đồ
+- [x] Bước 7: Tổng quan, số dư hiện có, biểu đồ
 
 **Cặp đôi**
 

@@ -15,6 +15,7 @@
 **Đã có**
 
 - Đăng ký, đăng nhập, đăng xuất
+- Tổng quan: số dư hiện có cộng dồn qua các tháng, biểu đồ thu chi 6 tháng, so với tháng trước, chi vào đâu
 - Ví cá nhân và 10 danh mục có sẵn khi tạo tài khoản
 - Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
 - Giao dịch: ghi, sửa, xóa khoản thu và chi; xem theo tháng; lọc, tìm trong ghi chú; báo khi chi vượt thu
@@ -24,7 +25,6 @@
 
 **Đang làm**
 
-- [ ] Tổng quan: số dư hiện có cộng dồn qua các tháng, biểu đồ
 - [ ] Ví đôi: kết nối bằng mã mời, chia tiền 50/50, ghi nhận thanh toán
 
 ## Công nghệ

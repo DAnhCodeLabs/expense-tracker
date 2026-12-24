@@ -1,4 +1,4 @@
-import Rosette from '../../components/Rosette.jsx';
+import BanknoteCard from '../../components/BanknoteCard.jsx';
 import { formatMoney } from '../../utils/format.js';
 import ProgressBar from '../../components/ProgressBar.jsx';
 
@@ -8,17 +8,7 @@ export default function MonthCard({ income = 0, expense = 0, isLoading }) {
   const isOver = expense > income;
 
   return (
-    <section
-      aria-label="Tổng kết tháng"
-      className="@container relative isolate shrink-0 animate-rise overflow-hidden rounded-3xl bg-ink px-4 py-3 text-center text-white shadow-lg shadow-ink/20 tall:py-5"
-    >
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,#0b5c8a_0%,transparent_60%)]" />
-        <div className="absolute inset-0 flex items-center justify-center text-sky-300/25">
-          <Rosette className="w-96" />
-        </div>
-      </div>
-
+    <BanknoteCard label="Tổng kết tháng" className="@container">
       {/* Thẻ hẹp: số còn lại ở hàng trên, thu và chi ở dưới, số quá dài thì tự xuống hàng.
           Thẻ rộng: ba số một hàng */}
       <div className="flex flex-wrap items-center justify-evenly gap-x-4 @xl:grid @xl:grid-cols-[1fr_auto_1fr]">
@@ -46,7 +36,7 @@ export default function MonthCard({ income = 0, expense = 0, isLoading }) {
       >
         {describe(income, expense, percent)}
       </p>
-    </section>
+    </BanknoteCard>
   );
 }
 
