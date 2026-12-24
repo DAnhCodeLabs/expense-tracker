@@ -200,6 +200,16 @@ test('người tắt hiệu ứng: thấy ngay số cuối cùng, không có chu
   expect(running).toBe(0);
 });
 
+test('chuyển trang liên tục khi số còn đang chạy: không có lỗi JavaScript', async ({ page }) => {
+  await seed(['Lương', '2026-06-01', 17_000_000]);
+  await open(page);
+  for (let i = 0; i < 12; i++) {
+    await page.getByRole('link', { name: 'Danh mục' }).click();
+    await page.getByRole('link', { name: 'Tổng quan' }).click();
+    await expect(balance(page)).toContainText('17.000.000đ');
+  }
+});
+
 test('số liệu về thì các khung đứng yên, không xê dịch', async ({ page }) => {
   await seed(['Lương', '2026-06-01', 17_000_000], ['Ăn uống', '2026-06-02', 9_000_000]);
   await page.emulateMedia({ reducedMotion: 'reduce' });

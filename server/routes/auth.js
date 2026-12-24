@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { endSession, requireLogin, startSession } from '../middlewares/auth.js';
+import { limitAttempts } from '../middlewares/limitAttempts.js';
 import User from '../models/User.js';
 import { createPersonalWallet } from '../utils/wallet.js';
 
@@ -23,15 +23,10 @@ const loginSchema = z.object({
   password: z.string('Hãy nhập mật khẩu').min(1, 'Hãy nhập mật khẩu'),
 });
 
-const LIMIT = {
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  message: { message: 'Bạn thử quá nhiều lần. Hãy đợi 15 phút rồi thử lại' },
-};
 // Chống tạo tài khoản hàng loạt
-const registerLimiter = rateLimit(LIMIT);
+const registerLimiter = limitAttempts();
 // Chống dò mật khẩu. Đăng nhập đúng thì không tính lượt
-const loginLimiter = rateLimit({ ...LIMIT, skipSuccessfulRequests: true });
+const loginLimiter = limitAttempts({ skipSuccessfulRequests: true });
 
 const router = Router();
 

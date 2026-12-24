@@ -6,7 +6,7 @@ import { formatMoney } from '../../utils/format.js';
 const BAR_COLORS = { ok: 'bg-sky-300', near: 'bg-gold', over: 'bg-partner' };
 
 // Thẻ tổng ở đầu trang: cộng các danh mục có hạn mức
-export default function BudgetSummary({ budgets, isLoading }) {
+export default function BudgetSummary({ budgets, tone, isReadOnly, isLoading }) {
   let available = 0;
   let spent = 0;
   let overCount = 0;
@@ -22,7 +22,7 @@ export default function BudgetSummary({ budgets, isLoading }) {
   const percent = isEmpty ? 0 : getSpentPercent({ available, spent });
 
   return (
-    <BanknoteCard label="Tổng ngân sách">
+    <BanknoteCard label="Tổng ngân sách" tone={tone}>
       {/* Ba cột rộng bằng nhau, để chữ đứng yên khi số thật về. Số cực dài thì tự xuống hàng */}
       <div className="flex flex-wrap gap-x-2 gap-y-1">
         <Figure label="Được tiêu" amount={available} isLoading={isLoading} />
@@ -39,7 +39,9 @@ export default function BudgetSummary({ budgets, isLoading }) {
       <p
         className={`mt-2 text-sm text-balance text-white/80 max-sm:tall:min-h-10 ${isLoading ? 'invisible' : 'animate-appear'}`}
       >
-        {describeTotal(budgets.length, overCount, available - spent)}
+        {isEmpty && isReadOnly
+          ? 'Chưa có danh mục nào có hạn mức'
+          : describeTotal(budgets.length, overCount, available - spent)}
       </p>
     </BanknoteCard>
   );

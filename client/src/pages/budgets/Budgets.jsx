@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { Button, Result } from 'antd';
 import { api, loadCategories } from '../../utils/api.js';
@@ -10,6 +11,7 @@ import { LimitedRow, UnlimitedRow } from './BudgetRow.jsx';
 import BudgetSummary from './BudgetSummary.jsx';
 
 export default function Budgets() {
+  const { type: walletType, isReadOnly } = useOutletContext();
   // { walletId, categories }, undefined khi chưa tải xong
   const [wallet, setWallet] = useState();
   const [month, setMonth] = useState(() => dayjs().startOf('month'));
@@ -30,7 +32,7 @@ export default function Budgets() {
       setLoading(true);
       setError('');
       try {
-        const current = wallet ?? (await loadCategories());
+        const current = wallet ?? (await loadCategories(walletType));
         const result = await api(`/budgets?walletId=${current.walletId}&month=${monthText}`);
         if (!isLatest) return;
         setWallet(current);
@@ -90,7 +92,7 @@ export default function Budgets() {
         <MonthPicker month={month} onChange={setMonth} ahead={1} />
       </header>
 
-      <BudgetSummary isLoading={!data && !error} budgets={limitedRows.map((row) => row.budget)} />
+      <BudgetSummary tone={walletType} isReadOnly={isReadOnly} isLoading={!data && !error} budgets={limitedRows.map((row) => row.budget)} />
 
       {/* Chỉ phần này cuộn khi có nhiều danh mục */}
       <section
@@ -115,6 +117,7 @@ export default function Budgets() {
                     budget={budget}
                     category={category}
                     index={index}
+                    isReadOnly={isReadOnly}
                     onClick={() => openForm(budget, category)}
                   />
                 ))}
@@ -130,6 +133,7 @@ export default function Budgets() {
                       budget={budget}
                       category={category}
                       index={limitedRows.length + index}
+                      isReadOnly={isReadOnly}
                       onClick={() => openForm(budget, category)}
                     />
                   ))}

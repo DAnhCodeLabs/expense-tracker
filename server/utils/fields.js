@@ -22,6 +22,11 @@ export const openingBalance = z
   .min(0, 'Số tiền không được âm')
   .max(999_999_999_999, 'Số tiền quá lớn');
 
+// Ngày của giao dịch hoặc lần gửi tiền
+export const date = z.iso
+  .date('Ngày không hợp lệ')
+  .refine((value) => value <= latestDate(), 'Không ghi cho ngày tương lai');
+
 // Hôm nay theo múi giờ sớm nhất thế giới (UTC+14), để không chặn nhầm người ở nước khác
 export function latestDate() {
   return new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);

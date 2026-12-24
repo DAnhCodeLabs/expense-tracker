@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { App, Form, Input, Modal, Segmented } from 'antd';
+import { App, Form, Input, Segmented } from 'antd';
+import FormModal from '../../components/FormModal.jsx';
 import { api } from '../../utils/api.js';
 import { CategoryIcon, ICONS } from '../../components/CategoryIcon.jsx';
 
 const EMPTY = { name: '', type: 'expense', icon: 'other' };
 
 // Hộp thoại dùng chung cho thêm và sửa
-export default function CategoryForm({ open, walletId, category, onClose, onSaved }) {
+export default function CategoryForm({ open, walletId, category, canChooseType, onClose, onSaved }) {
   const [form] = Form.useForm();
   const [saving, setSaving] = useState(false);
   const { message } = App.useApp();
@@ -34,28 +35,15 @@ export default function CategoryForm({ open, walletId, category, onClose, onSave
   }
 
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={<span className="block text-center">{isEdit ? 'Sửa danh mục' : 'Thêm danh mục'}</span>}
+      title={isEdit ? 'Sửa danh mục' : 'Thêm danh mục'}
       okText={isEdit ? 'Lưu' : 'Thêm'}
-      cancelText="Hủy"
-      centered
-      width={420}
-      destroyOnHidden
-      // Đặt con trỏ khi hộp thoại đã mở hẳn. autoFocus không chạy với người tắt hiệu ứng
-      afterOpenChange={(isOpen) => isOpen && form.getFieldInstance('name')?.focus()}
-      confirmLoading={saving}
-      // Hai nút rộng bằng nhau, dễ bấm trên điện thoại
-      // Nút Lưu nằm ngoài form nên phải chỉ rõ form. Nhờ vậy khi đang gửi, nhấn Enter không gửi thêm
-      okButtonProps={{
-        size: 'large',
-        className: 'flex-1',
-        htmlType: 'submit',
-        form: 'category-form',
-      }}
-      cancelButtonProps={{ size: 'large', className: 'flex-1' }}
-      styles={{ footer: { display: 'flex' } }}
-      onCancel={onClose}
+      form={form}
+      formId="category-form"
+      focusField="name"
+      saving={saving}
+      onClose={onClose}
     >
       <Form
         id="category-form"
@@ -71,7 +59,7 @@ export default function CategoryForm({ open, walletId, category, onClose, onSave
         </Form.Item>
 
         {/* Không cho đổi loại khi sửa, vì các khoản cũ sẽ bị tính sai */}
-        <Form.Item name="type" hidden={isEdit} className="mb-4!">
+        <Form.Item name="type" hidden={!canChooseType} className="mb-4!">
           <Segmented
             block
             options={[
@@ -94,7 +82,7 @@ export default function CategoryForm({ open, walletId, category, onClose, onSave
           <IconPicker />
         </Form.Item>
       </Form>
-    </Modal>
+    </FormModal>
   );
 }
 

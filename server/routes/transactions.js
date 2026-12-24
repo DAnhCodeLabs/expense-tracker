@@ -1,16 +1,19 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { createMonthExcel } from '../utils/excel.js';
-import { amount, id, latestDate, month } from '../utils/fields.js';
+import { getPartner } from '../utils/coupleWallet.js';
+import { getShares } from '../utils/debt.js';
+import { createCoupleExcel, createMonthExcel } from '../utils/excel.js';
+import { amount, date, id, month } from '../utils/fields.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
+import User from '../models/User.js';
 import {
   filterByMonth,
   filterByQuery,
   getDayTotals,
   getTotals,
 } from '../utils/transactionQueries.js';
-import { findMyCategory, findMyWallet } from '../utils/wallet.js';
+import { findMyCategory, findMyWallet, findMyWalletToEdit } from '../utils/wallet.js';
 
 const PAGE_SIZE = 20;
 
@@ -19,6 +22,7 @@ const monthSchema = z.object({ walletId: id, month });
 const listSchema = monthSchema.extend({
   type: z.enum(['income', 'expense'], 'Loại không hợp lệ').optional(),
   categoryId: id.optional(),
+  payer: z.enum(['mine', 'partner'], 'Người trả không hợp lệ').optional(),
   q: z.string().trim().normalize().max(50, 'Từ khóa quá dài').optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
@@ -26,7 +30,7 @@ const listSchema = monthSchema.extend({
 const saveSchema = z.object({
   categoryId: id,
   amount,
-  date: z.iso.date('Ngày không hợp lệ').refine((date) => date <= latestDate(), 'Không ghi cho ngày tương lai'),
+  date,
   note: z.string().trim().normalize().max(200, 'Ghi chú tối đa 200 ký tự').default(''),
 });
 
@@ -38,12 +42,15 @@ const router = Router();
 router.get('/', async (req, res) => {
   const query = listSchema.parse(req.query);
   const { walletId, month, page } = query;
-  if (!(await findMyWallet(walletId, req.userId))) return res.status(404).json(NOT_FOUND);
+  const wallet = await findMyWallet(walletId, req.userId);
+  if (!wallet) return res.status(404).json(NOT_FOUND);
 
-  const filter = filterByQuery(query);
-  const [{ income, expense }, { count, dayTotals }, items] = await Promise.all([
-    // Tổng của cả tháng, không phụ thuộc bộ lọc
-    getTotals(filterByMonth(walletId, month)),
+  const isCouple = wallet.type === 'couple';
+  const inMonth = filterByMonth(walletId, month);
+  const filter = filterByQuery(query, req.userId);
+  const [totals, { count, dayTotals }, items] = await Promise.all([
+    // Tổng của cả tháng, không phụ thuộc bộ lọc. Ví đôi thì tính theo người trả
+    isCouple ? getShares(Transaction, inMonth, req.userId) : getTotals(inMonth),
     getDayTotals(filter),
     Transaction.find(filter)
       .sort({ date: -1, _id: -1 })
@@ -51,12 +58,20 @@ router.get('/', async (req, res) => {
       .limit(PAGE_SIZE),
   ]);
 
-  res.json({ income, expense, count, dayTotals, items: items.map(toJson) });
+  res.json({
+    ...totals,
+    count,
+    dayTotals,
+    items: items.map((item) =>
+      isCouple ? { ...toJson(item), isMine: item.userId.equals(req.userId) } : toJson(item),
+    ),
+  });
 });
 
 router.get('/export', async (req, res) => {
   const { walletId, month } = monthSchema.parse(req.query);
-  if (!(await findMyWallet(walletId, req.userId))) return res.status(404).json(NOT_FOUND);
+  const wallet = await findMyWallet(walletId, req.userId);
+  if (!wallet) return res.status(404).json(NOT_FOUND);
 
   const [categories, transactions] = await Promise.all([
     Category.find({ walletId }),
@@ -66,7 +81,13 @@ router.get('/export', async (req, res) => {
 
   // Express tự đặt đúng kiểu file theo đuôi .xlsx
   res.attachment(`giao-dich-${month}.xlsx`);
-  res.send(await createMonthExcel(month, transactions, names));
+  if (wallet.type === 'personal') {
+    res.send(await createMonthExcel(month, transactions, names));
+    return;
+  }
+  const [me, partner] = await Promise.all([User.findById(req.userId), getPartner(wallet, req.userId)]);
+  const people = { myId: me._id, myName: me.name, partnerName: partner?.name ?? 'Người kia' };
+  res.send(await createCoupleExcel(month, transactions, names, people));
 });
 
 router.post('/', async (req, res) => {
@@ -127,7 +148,7 @@ router.delete('/:id', async (req, res) => {
 // Trả về giao dịch nếu người gọi được sửa. Nếu không thì tự trả lỗi và trả về null
 async function findEditable(req, res) {
   const transaction = await Transaction.findById(req.params.id);
-  if (!transaction || !(await findMyWallet(transaction.walletId, req.userId))) {
+  if (!transaction || !(await findMyWalletToEdit(transaction.walletId, req.userId))) {
     res.status(404).json(NOT_FOUND);
     return null;
   }

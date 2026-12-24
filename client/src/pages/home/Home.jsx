@@ -1,16 +1,22 @@
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Button, Result } from 'antd';
+import CategorySpending from '../../components/CategorySpending.jsx';
 import LoadingRows from '../../components/LoadingRows.jsx';
+import MonthChart from '../../components/MonthChart.jsx';
+import Panel from '../../components/Panel.jsx';
 import { api, loadWalletId } from '../../utils/api.js';
-import { stagger, withTransition } from '../../utils/transition.js';
+import { withTransition } from '../../utils/transition.js';
 import BalanceCard from './BalanceCard.jsx';
-import CategorySpending from './CategorySpending.jsx';
-import MonthChart from './MonthChart.jsx';
 import MonthFigures from './MonthFigures.jsx';
 
 // Server trả về 6 tháng, tháng này nằm cuối cùng
 const CURRENT_MONTH = 5;
+
+const SERIES = [
+  { name: 'Thu', field: 'income', color: 'bg-gold' },
+  { name: 'Chi', field: 'expense', color: 'bg-note' },
+];
 
 export default function Home({ user }) {
   // { walletId, balance, openingBalance, months }, undefined khi đang tải
@@ -23,7 +29,7 @@ export default function Home({ user }) {
   async function load() {
     setError('');
     try {
-      const walletId = await loadWalletId();
+      const walletId = await loadWalletId('personal');
       const today = dayjs().format('YYYY-MM-DD');
       const stats = await api(`/stats?walletId=${walletId}&today=${today}`);
       setData({ walletId, ...stats });
@@ -69,7 +75,7 @@ export default function Home({ user }) {
             <div className="grid gap-3 lg:grid-cols-[3fr_2fr] tall:gap-4">
               <Panel title="Thu chi 6 tháng" order={2}>
                 {data ? (
-                  <MonthChart months={data.months} selectedIndex={selectedIndex} onSelect={selectMonth} />
+                  <MonthChart months={data.months} series={SERIES} selectedIndex={selectedIndex} onSelect={selectMonth} />
                 ) : (
                   <LoadingRows />
                 )}
@@ -82,19 +88,5 @@ export default function Home({ user }) {
         )}
       </div>
     </div>
-  );
-}
-
-// Khung trắng có tiêu đề. order: thứ tự hiện ra khi mở trang
-function Panel({ title, order, children }) {
-  return (
-    <section
-      aria-label={title}
-      className="flex min-w-0 animate-rise flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5 sm:px-5"
-      style={{ animationDelay: stagger(order * 2) }}
-    >
-      <h2 className="mb-2 font-semibold">{title}</h2>
-      {children}
-    </section>
   );
 }

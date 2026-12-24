@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { formatMoney } from '../utils/format.js';
 import { isMotionOff } from '../utils/transition.js';
 
@@ -10,7 +10,9 @@ export default function AnimatedMoney({ amount }) {
   // Số đang hiện trên màn hình
   const shownRef = useRef(0);
 
-  useEffect(() => {
+  // useLayoutEffect: khi rời trang thì dừng ngay. Dùng useEffect sẽ dừng trễ một nhịp,
+  // lúc đó phần tử đã bị gỡ mà hiệu ứng vẫn vẽ tiếp nên gây lỗi
+  useLayoutEffect(() => {
     const from = shownRef.current;
     const startTime = performance.now();
     let frame;

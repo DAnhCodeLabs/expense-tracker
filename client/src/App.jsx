@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useOutletContext } from 'react-router-dom';
 import { Button, Result, Spin } from 'antd';
 import { api } from './utils/api.js';
 import AppLayout from './components/AppLayout.jsx';
 import AuthLayout from './pages/auth/AuthLayout.jsx';
 import Login from './pages/auth/Login.jsx';
 import Register from './pages/auth/Register.jsx';
+import CoupleHome from './pages/couple/CoupleHome.jsx';
 import Home from './pages/home/Home.jsx';
 import { Budgets, Categories, Transactions } from './pages/lazyPages.js';
 
@@ -36,7 +37,7 @@ export default function App() {
     <Routes>
       {user ? (
         <Route element={<AppLayout user={user} onLogout={() => setUser(null)} />}>
-          <Route path="/" element={<Home user={user} />} />
+          <Route path="/" element={<HomeOfWallet user={user} />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/categories" element={<Categories />} />
@@ -50,4 +51,10 @@ export default function App() {
       <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
     </Routes>
   );
+}
+
+// Mỗi loại ví có một trang Tổng quan riêng, các trang còn lại dùng chung
+function HomeOfWallet({ user }) {
+  const wallet = useOutletContext();
+  return wallet.type === 'couple' ? <CoupleHome wallet={wallet} /> : <Home user={user} />;
 }

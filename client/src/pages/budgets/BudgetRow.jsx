@@ -12,12 +12,12 @@ const TEXT_COLORS = {
 };
 
 // Danh mục đã đặt hạn mức: số đã chi, thanh tiến độ và tình trạng
-export function LimitedRow({ budget, category, index, onClick }) {
+export function LimitedRow({ budget, category, index, isReadOnly, onClick }) {
   const { available, spent, carried } = budget;
   const { level, text } = describeBudget(budget);
 
   return (
-    <Row category={category} index={index} onClick={onClick}>
+    <Row category={category} index={index} isReadOnly={isReadOnly} onClick={onClick}>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
           <span className="max-w-full truncate font-semibold">
@@ -52,24 +52,26 @@ export function LimitedRow({ budget, category, index, onClick }) {
 }
 
 // Danh mục chưa đặt hạn mức
-export function UnlimitedRow({ budget, category, index, onClick }) {
+export function UnlimitedRow({ budget, category, index, isReadOnly, onClick }) {
   return (
-    <Row category={category} index={index} onClick={onClick}>
+    <Row category={category} index={index} isReadOnly={isReadOnly} onClick={onClick}>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{category.name}</span>
         {budget.spent > 0 && (
           <span className="block text-sm text-ink/70">Đã chi {formatMoney(budget.spent)}</span>
         )}
       </span>
-      <span className="shrink-0 text-sm font-semibold text-note transition-transform duration-300 group-hover:-translate-x-1">
-        Đặt hạn mức
-      </span>
+      {!isReadOnly && (
+        <span className="shrink-0 text-sm font-semibold text-note transition-transform duration-300 group-hover:-translate-x-1">
+          Đặt hạn mức
+        </span>
+      )}
     </Row>
   );
 }
 
 // Phần giống nhau của hai loại dòng. data-slide để dòng tự trượt khi đổi nhóm (xem transition.js)
-function Row({ category, index, onClick, children }) {
+function Row({ category, index, isReadOnly, onClick, children }) {
   return (
     <li
       data-slide={category.id}
@@ -78,8 +80,9 @@ function Row({ category, index, onClick, children }) {
     >
       <button
         type="button"
+        disabled={isReadOnly}
         onClick={onClick}
-        className="group flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-note sm:gap-4 sm:px-6"
+        className="group flex w-full enabled:cursor-pointer items-center gap-3 px-4 py-3 text-left transition enabled:hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-note sm:gap-4 sm:px-6"
       >
         <CategoryIcon
           icon={category.icon}

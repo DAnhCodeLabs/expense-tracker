@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { Button, Input, Segmented, Select } from 'antd';
 import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons';
 
-// Hàng lọc theo loại, danh mục, ghi chú và nút tải Excel
-export default function TransactionFilters({ filter, categories = [], onChange, onExport }) {
+const SEGMENTED =
+  'min-w-0 flex-1 max-[23rem]:[&_.ant-segmented-item-label]:px-1 lg:w-56 lg:flex-none';
+
+// Hàng lọc và nút tải Excel. Có partnerName là ví đôi: lọc theo người trả thay cho thu, chi
+export default function TransactionFilters({ filter, categories = [], partnerName, onChange, onExport }) {
   const [text, setText] = useState(filter.q);
 
   // Chờ người dùng ngừng gõ rồi mới tìm
@@ -22,18 +25,32 @@ export default function TransactionFilters({ filter, categories = [], onChange, 
 
   return (
     <div className="flex shrink-0 flex-wrap gap-x-2 gap-y-1">
-      <Segmented
-        block
-        value={filter.type}
-        // Đổi thu, chi thì bỏ danh mục đang lọc, vì danh mục chỉ thuộc một loại
-        onChange={(type) => onChange({ type, categoryId: null })}
-        options={[
-          { value: '', label: 'Tất cả' },
-          { value: 'expense', label: 'Chi' },
-          { value: 'income', label: 'Thu' },
-        ]}
-        className="min-w-0 flex-1 max-[23rem]:[&_.ant-segmented-item-label]:px-1 lg:w-56 lg:flex-none"
-      />
+      {partnerName ? (
+        <Segmented
+          block
+          value={filter.payer}
+          onChange={(payer) => onChange({ payer })}
+          options={[
+            { value: '', label: 'Tất cả' },
+            { value: 'mine', label: 'Bạn' },
+            { value: 'partner', label: partnerName },
+          ]}
+          className={SEGMENTED}
+        />
+      ) : (
+        <Segmented
+          block
+          value={filter.type}
+          // Đổi thu, chi thì bỏ danh mục đang lọc, vì danh mục chỉ thuộc một loại
+          onChange={(type) => onChange({ type, categoryId: null })}
+          options={[
+            { value: '', label: 'Tất cả' },
+            { value: 'expense', label: 'Chi' },
+            { value: 'income', label: 'Thu' },
+          ]}
+          className={SEGMENTED}
+        />
+      )}
       <Button
         aria-label="Tải Excel"
         title="Tải các giao dịch của tháng này về file Excel"

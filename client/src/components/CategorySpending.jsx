@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom';
-import { CategoryIcon } from '../../components/CategoryIcon.jsx';
-import ProgressBar from '../../components/ProgressBar.jsx';
-import { formatMoney } from '../../utils/format.js';
-import { stagger } from '../../utils/transition.js';
+import { CategoryIcon } from './CategoryIcon.jsx';
+import ProgressBar from './ProgressBar.jsx';
+import { formatMoney } from '../utils/format.js';
+import { stagger } from '../utils/transition.js';
 
 const MAX_ROWS = 6;
 
 // Các danh mục đã chi trong tháng, nhiều nhất ở trên
-export default function CategorySpending({ month }) {
+export default function CategorySpending({ month, isReadOnly = false }) {
   if (month.categories.length === 0) {
     return (
       <div className="m-auto py-6 text-center">
         <p className="mb-1 text-ink/70">Tháng này chưa có khoản chi</p>
-        <Link to="/transactions" className="font-semibold">
-          Ghi khoản mới
-        </Link>
+        {!isReadOnly && (
+          <Link to="/transactions" className="font-semibold">
+            Ghi khoản mới
+          </Link>
+        )}
       </div>
     );
   }

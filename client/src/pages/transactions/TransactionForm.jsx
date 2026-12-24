@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, DatePicker, Form, Input, Modal, Segmented } from 'antd';
+import { App, Button, Form, Input, Modal, Segmented } from 'antd';
 import { api } from '../../utils/api.js';
 import { describeBudget } from '../../utils/budgetStatus.js';
 import { formatMoney } from '../../utils/format.js';
+import DateField from '../../components/DateField.jsx';
 import MoneyField from '../../components/MoneyField.jsx';
 import CategoryPicker from './CategoryPicker.jsx';
 
 // Hộp thoại dùng chung cho ghi mới và sửa. transaction có id là sửa
-export default function TransactionForm({ open, transaction, walletId, categories, onClose, onSaved }) {
+export default function TransactionForm({ open, transaction, walletId, isCouple, categories, onClose, onSaved }) {
   const [form] = Form.useForm();
   const [saving, setSaving] = useState(false);
   const [type, setType] = useState(transaction.type ?? 'expense');
@@ -124,32 +125,26 @@ export default function TransactionForm({ open, transaction, walletId, categorie
       >
         <MoneyField form={form} label="Số tiền" />
 
-        <Segmented
-          block
-          value={type}
-          onChange={changeType}
-          options={[
-            { value: 'expense', label: 'Khoản chi' },
-            { value: 'income', label: 'Khoản thu' },
-          ]}
-          className="mb-3"
-        />
+        {/* Ví đôi chỉ ghi khoản chi chung */}
+        {!isCouple && (
+          <Segmented
+            block
+            value={type}
+            onChange={changeType}
+            options={[
+              { value: 'expense', label: 'Khoản chi' },
+              { value: 'income', label: 'Khoản thu' },
+            ]}
+            className="mb-3"
+          />
+        )}
 
         <Form.Item name="categoryId" rules={[{ required: true, message: 'Hãy chọn danh mục' }]}>
           <CategoryPicker key={type} categories={choices} />
         </Form.Item>
 
         <div className="grid grid-cols-[8.5rem_1fr] gap-2">
-          <Form.Item name="date">
-            <DatePicker
-              aria-label="Ngày"
-              format="DD/MM/YYYY"
-              allowClear={false}
-              inputReadOnly
-              disabledDate={(date) => date.isAfter(dayjs(), 'day')}
-              className="w-full"
-            />
-          </Form.Item>
+          <DateField />
           <Form.Item name="note">
             <Input aria-label="Ghi chú" placeholder="Ghi chú, ví dụ: phở sáng" maxLength={200} />
           </Form.Item>

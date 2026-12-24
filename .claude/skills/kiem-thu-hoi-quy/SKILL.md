@@ -42,7 +42,8 @@ Tự đọc codebase, cấu hình và tài liệu để nhận diện bản ch�
 Ghi ngày 24/12/2026. Kiểm tra lại với code hiện tại trước khi dựa vào.
 
 - Test dùng database riêng, tên phải kết thúc bằng `-test` (xem `server/tests/env.js`), không đọc `server/.env`. Khi kiểm thử hồi quy, bật một MongoDB tạm với cổng và thư mục dữ liệu riêng, rồi đặt `TEST_MONGODB_URI` trỏ tới đó.
-- Test giao diện dùng cổng 5001 và 5174, mất khoảng 2,5 phút. Có thể chạy song song với `test:server` nếu mỗi bên một database.
+- Test giao diện dùng cổng 5001 và 5174, mất khoảng 4 phút. Có thể chạy song song với `test:server` nếu mỗi bên một database.
 - Tầng 2: chạy `npm run build` và `npm start` trong một bản sao của dự án, trên bản sao của database thật, với `PORT` và `MONGODB_URI` riêng.
 - Chạy cả `npm run lint`.
+- Vite chỉ cho một bản `vite preview` mỗi dự án. Nếu đang bật bản xem trên điện thoại (cổng 5175) thì tắt trước khi chạy test giao diện.
 - Chỉ tắt những tiến trình do lần kiểm thử này bật, không tắt app người dùng đang chạy ở cổng 27017, 5000, 5173.

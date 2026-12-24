@@ -1,6 +1,6 @@
 # Phân tích thiết kế hệ thống: Quản lý chi tiêu cá nhân và cặp đôi
 
-Trạng thái: **đã duyệt** · Ngày: 23/12/2026 · Công nghệ: React, Ant Design, Tailwind CSS, Node.js, Express, MongoDB
+Trạng thái: **đã duyệt** · Ngày: 23/12/2026 · Cập nhật: 24/12/2026 · Công nghệ: React, Ant Design, Tailwind CSS, Node.js, Express, MongoDB
 
 ## 1. Mục tiêu
 
@@ -58,7 +58,7 @@ Về chi tiêu chung: [ninidas/cowallet](https://github.com/ninidas/cowallet) (A
 8. Kết nối người yêu bằng mã mời, rời ví đôi
 9. Tính ai cần gửi ai bao nhiêu, ghi nhận đã thanh toán
 
-**Để sau:** quên mật khẩu, chia theo tỉ lệ khác 50/50, thông báo, mục tiêu tiết kiệm chung, giao dịch định kỳ, đa tiền tệ, ảnh hóa đơn, liên kết ngân hàng.
+**Để sau:** đổi mật khẩu, quên mật khẩu, chia theo tỉ lệ khác 50/50, thông báo, mục tiêu tiết kiệm chung, giao dịch định kỳ, đa tiền tệ, ảnh hóa đơn, liên kết ngân hàng.
 
 ## 4. Tác nhân và chức năng
 
@@ -88,7 +88,7 @@ Thành viên ví đôi cũng là người dùng, nên vẫn có đủ các chứ
 | QT3 | Ví đôi có tối đa 2 người. Mã mời dùng một lần |
 | QT4 | Ai ghi giao dịch hoặc khoản thanh toán nào thì chỉ người đó sửa, xóa |
 | QT5 | Không mời người mới vào ví đôi cũ, để họ không thấy lịch sử của người trước. Muốn kết nối người khác thì rời ví cũ, tạo ví mới |
-| QT6 | Rời ví đôi không ảnh hưởng ví cá nhân. Người ở lại vẫn xem được lịch sử |
+| QT6 | Rời ví đôi không ảnh hưởng ví cá nhân. Người ở lại chỉ xem lại được lịch sử, không ghi thêm |
 | QT7 | Người cuối cùng rời thì ví đôi và dữ liệu trong đó bị xóa, có hỏi xác nhận |
 
 **Giao dịch và danh mục**
@@ -112,6 +112,8 @@ Thành viên ví đôi cũng là người dùng, nên vẫn có đủ các chứ
 | QT22 | Bỏ hạn mức từ tháng nào thì phần dư hay vượt dừng ở đó, đặt lại sẽ bắt đầu từ 0đ. Danh mục đang ẩn chỉ bỏ được hạn mức, không đặt mới |
 | QT16 | Chênh lệch tháng của ví cá nhân = tổng thu trừ tổng chi trong tháng. Âm thì vẫn cho ghi, chỉ báo "Chi vượt thu" |
 | QT17 | Trong ví đôi, người ghi giao dịch là người đã trả. Mọi khoản chia đôi 50/50 |
+| QT24 | Chia đôi bị lẻ thì bỏ phần lẻ. Ví dụ một người trả 300.001đ thì người kia gửi 150.000đ |
+| QT25 | Chỉ người đang nợ ghi nhận đã gửi, và không ghi quá số đang nợ |
 | QT18 | Số tiền cần gửi luôn được tính từ giao dịch và thanh toán, không lưu lại. Ứng dụng chỉ ghi nhận, không chuyển tiền thật |
 | QT19 | Số dư hiện có của ví cá nhân = số tiền ban đầu + mọi khoản thu - mọi khoản chi, cộng dồn qua các tháng. Luôn được tính, không lưu lại. Âm thì cảnh báo: có thể đang nợ hoặc ghi thiếu khoản thu |
 | QT23 | Tổng quan so tháng đang chạy với cùng số ngày của tháng trước, ví dụ 1–24/12 với 1–24/11, vì tháng chưa hết. Các tháng đã qua so với cả tháng trước |
@@ -166,6 +168,7 @@ erDiagram
     string type "personal hoặc couple"
     ObjectId[] members
     string inviteCode "chỉ có khi đang chờ người kia"
+    ObjectId leftMember "người đã rời ví đôi"
     int openingBalance "số tiền ban đầu, chỉ ví cá nhân"
   }
   CATEGORY {
@@ -215,7 +218,7 @@ erDiagram
 
 ## 8. API
 
-Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; các API từ bước 7 trở về trước đã có.
+Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăng xuất, mọi API đều cần đăng nhập. Cột "Bước" cho biết API được làm ở bước nào của lộ trình; mọi API dưới đây đã có.
 
 | Phương thức | Đường dẫn | Công dụng | Bước |
 |---|---|---|---|
@@ -227,12 +230,12 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | POST | `/wallets` | Tạo ví đôi, nhận mã mời | 8 |
 | PUT | `/wallets/:id` | Đặt số tiền ban đầu của ví cá nhân | 7 |
 | POST | `/wallets/join` | Nhập mã mời để vào ví đôi | 8 |
-| POST | `/wallets/:id/leave` | Rời ví đôi | 8 |
+| POST | `/wallets/:id/leave` | Rời ví đôi, hoặc hủy lời mời. Người cuối cùng rời thì xóa ví | 8 |
 | GET | `/categories?walletId=` | Danh sách danh mục | 4 |
 | POST | `/categories` | Thêm | 4 |
 | PUT | `/categories/:id` | Đổi tên, biểu tượng, ẩn/hiện | 4 |
 | DELETE | `/categories/:id` | Xóa nếu chưa có giao dịch | 4 |
-| GET | `/transactions?walletId=&month=&type=&categoryId=&q=&page=` | Danh sách có lọc và phân trang | 5 |
+| GET | `/transactions?walletId=&month=&type=&categoryId=&payer=&q=&page=` | Danh sách có lọc và phân trang | 5 |
 | POST | `/transactions` | Thêm | 5 |
 | PUT | `/transactions/:id` | Sửa | 5 |
 | DELETE | `/transactions/:id` | Xóa | 5 |
@@ -242,7 +245,7 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | DELETE | `/budgets/:categoryId?month=` | Bỏ hạn mức từ một tháng trở đi | 6 |
 | GET | `/stats?walletId=&today=` | Số tiền ban đầu, số dư hiện có; thu, chi và các danh mục đã chi của 6 tháng gần nhất, kèm số của tháng trước để so sánh | 7 |
 | GET | `/settlements?walletId=` | Ai cần gửi ai bao nhiêu, và lịch sử thanh toán | 9 |
-| POST | `/settlements` | Ghi nhận mình đã gửi tiền | 9 |
+| POST | `/settlements` | Ghi nhận mình đã gửi tiền, không quá số đang nợ | 9 |
 | DELETE | `/settlements/:id` | Xóa khoản mình ghi nhầm | 9 |
 
 Lỗi trả về một dạng thống nhất: `{ "message": "..." }`, với mã HTTP 400, 401, 403, 404, 409 hoặc 429. Truy cập ví không phải của mình trả 404, để không lộ rằng ví đó tồn tại. Sửa giao dịch của người kia trong ví đôi trả 403.
@@ -271,15 +274,14 @@ sequenceDiagram
 
 ## 9. Màn hình
 
-Máy tính có menu bên trái, điện thoại có menu dưới đáy. Từ bước 8 có thêm nút chuyển **Cá nhân | Chúng mình**; hai ví dùng chung các màn hình.
+Máy tính có menu bên trái, điện thoại có menu dưới đáy. Có nút chuyển **Cá nhân | Chúng mình**; hai ví dùng chung các màn hình.
 
 | Màn hình | Ví cá nhân | Ví đôi |
 |---|---|---|
-| Tổng quan | Số dư hiện có; thu, chi, chênh lệch so với tháng trước; biểu đồ 6 tháng; chi vào đâu | Tổng chi, mỗi người trả bao nhiêu, biểu đồ |
+| Tổng quan | Số dư hiện có; thu, chi, chênh lệch so với tháng trước; biểu đồ 6 tháng; chi vào đâu | Ai cần gửi ai, lịch sử gửi tiền; tổng chi, mỗi người trả bao nhiêu; biểu đồ 6 tháng; chi vào đâu |
 | Giao dịch | Có | Có, kèm tên người trả |
 | Ngân sách | Có | Có |
 | Danh mục | Có | Có |
-| Thanh toán | Không | Có |
 
 Ngoài ra có trang đăng nhập, đăng ký và kết nối người yêu. Giao diện tiếng Việt, dùng được trên điện thoại.
 
@@ -311,11 +313,8 @@ Giới hạn đã biết: đăng xuất chỉ xóa cookie, còn token cũ vẫn 
 - Ngân sách: các mốc 80% và 100%; dư cộng, vượt trừ qua nhiều tháng và qua năm mới; đổi, bỏ hạn mức giữa chừng
 - Tổng quan: số dư khi sửa, xóa khoản cũ và khi đổi số tiền ban đầu; so sánh cùng kỳ, qua năm mới, tháng ngắn ngày
 - Vừa một màn hình, căn giữa, không tràn chữ ở nhiều cỡ từ 320px đến 1920px; dùng được bằng bàn phím và khi tắt hiệu ứng
-
-**Cần kiểm tra ở các bước sau**
-
-- Mã mời không dùng được lần hai; rời ví thì mất quyền xem ngay; người yêu không thấy ví cá nhân của nhau
-- Tính đúng số tiền cần gửi, kể cả sau khi thanh toán và khi số tiền lẻ
+- Ví đôi: mã mời dùng một lần, kể cả khi hai người cùng nhập; rời ví thì mất quyền xem ngay; không thấy ví cá nhân của nhau
+- Chia tiền: đúng sau khi gửi, khi số tiền lẻ, và khi hai lần ghi nhận tới cùng lúc
 
 ## 12. Lộ trình
 
@@ -334,8 +333,8 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 
 **Cặp đôi**
 
-- [ ] Bước 8: Kết nối, rời ví đôi
-- [ ] Bước 9: Chia tiền, thanh toán
+- [x] Bước 8: Kết nối, rời ví đôi
+- [x] Bước 9: Chia tiền, thanh toán
 
 **Hoàn thiện**
 
@@ -352,11 +351,12 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 | 4 | Ví đôi | Chỉ ghi khoản chi |
 | 5 | Thu và chi | Chung một bảng |
 | 6 | Đăng nhập | Cookie `httpOnly`, giữ 7 ngày, đăng ký xong vào luôn |
-| 7 | Công nghệ | JavaScript, chỉ VND, backend chỉ có `models` và `routes` |
+| 7 | Công nghệ | JavaScript, chỉ VND, backend chia theo `models`, `routes`, `middlewares`, `utils` |
 | 8 | Danh mục | Đang dùng thì chỉ ẩn, không xóa; có biểu tượng; không có danh mục con |
 | 9 | Giao dịch | Không ghi cho ngày tương lai; tìm ghi chú phải đúng dấu; tải ra file Excel |
 | 10 | Chi vượt thu | Vẫn cho ghi, chỉ cảnh báo; có số dư hiện có cộng dồn qua các tháng |
 | 11 | Ngân sách | Hạn mức tự lặp lại; dư thì cộng, vượt thì trừ vào tháng sau |
+| 12 | Thanh toán | Nằm trong Tổng quan của ví đôi, không làm trang riêng |
 
 ## 14. Quy tắc viết code
 

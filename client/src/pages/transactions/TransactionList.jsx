@@ -12,13 +12,17 @@ const UNKNOWN_CATEGORY = { name: 'Danh mục khác', icon: 'other' };
 export default function TransactionList({
   data,
   categories,
+  partnerName,
   isDimmed,
   isFiltered,
+  isReadOnly,
   onClearFilter,
   onLoadMore,
   onOpen,
 }) {
-  if (data.count === 0) return <Empty isFiltered={isFiltered} onClearFilter={onClearFilter} />;
+  if (data.count === 0) {
+    return <Empty isFiltered={isFiltered} isReadOnly={isReadOnly} onClearFilter={onClearFilter} />;
+  }
 
   const days = groupByDate(data.items);
   const remaining = data.count - data.items.length;
@@ -36,6 +40,7 @@ export default function TransactionList({
               <li key={item.id} data-slide={item.id}>
                 <Row
                   item={item}
+                  partnerName={partnerName}
                   category={
                     categories.find((category) => category.id === item.categoryId) ??
                     UNKNOWN_CATEGORY
@@ -52,7 +57,8 @@ export default function TransactionList({
   );
 }
 
-function Row({ item, category, onClick }) {
+// Có partnerName là ví đôi: hiện thêm ai đã trả
+function Row({ item, category, partnerName, onClick }) {
   const isIncome = item.type === 'income';
 
   return (
@@ -68,7 +74,19 @@ function Row({ item, category, onClick }) {
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{category.name}</span>
-        {item.note && <span className="block truncate text-sm text-ink/70">{item.note}</span>}
+        <span className="block truncate text-sm text-ink/70">
+          {partnerName && (
+            <>
+              <span
+                aria-hidden="true"
+                className={`mr-1.5 inline-block size-2.5 rounded-full ${item.isMine ? 'bg-note' : 'bg-partner'}`}
+              />
+              {item.isMine ? 'Bạn trả' : `${partnerName} trả`}
+              {item.note && ' · '}
+            </>
+          )}
+          {item.note}
+        </span>
       </span>
       <span className={`shrink-0 font-semibold tabular-nums ${isIncome ? 'text-gold-dark' : ''}`}>
         {formatSigned(isIncome ? item.amount : -item.amount)}
@@ -95,7 +113,7 @@ function LoadMore({ remaining, onClick }) {
   );
 }
 
-function Empty({ isFiltered, onClearFilter }) {
+function Empty({ isFiltered, isReadOnly, onClearFilter }) {
   return (
     <div className="flex min-h-full animate-rise flex-col items-center justify-center gap-2 px-6 pt-4 pb-20 text-center">
       <span
@@ -107,9 +125,8 @@ function Empty({ isFiltered, onClearFilter }) {
       <p className="font-semibold">
         {isFiltered ? 'Không tìm thấy khoản nào' : 'Tháng này chưa có khoản nào'}
       </p>
-      {isFiltered ? (
-        <Button onClick={onClearFilter}>Bỏ lọc</Button>
-      ) : (
+      {isFiltered && <Button onClick={onClearFilter}>Bỏ lọc</Button>}
+      {!isFiltered && !isReadOnly && (
         <p className="text-sm text-ink/70">Bấm "Ghi khoản mới" để bắt đầu.</p>
       )}
     </div>

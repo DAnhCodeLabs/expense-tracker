@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Transaction from '../models/Transaction.js';
 
 // date là chuỗi YYYY-MM-DD nên so sánh như chữ. Tháng ngắn hơn 31 ngày vẫn đúng
@@ -5,11 +6,16 @@ export function filterByMonth(walletId, month) {
   return { walletId, date: { $gte: `${month}-01`, $lte: `${month}-31` } };
 }
 
-// Lọc theo tháng, kèm những bộ lọc người dùng đang chọn
-export function filterByQuery({ walletId, month, type, categoryId, q }) {
+// Lọc theo tháng, kèm những bộ lọc người dùng đang chọn.
+// payer: ai trả, mine là chính userId, partner là người kia
+export function filterByQuery({ walletId, month, type, categoryId, payer, q }, userId) {
   const filter = filterByMonth(walletId, month);
   if (type) filter.type = type;
   if (categoryId) filter.categoryId = categoryId;
+  // Truy vấn aggregate không tự đổi chuỗi thành ObjectId nên phải đổi ở đây
+  const myId = new mongoose.Types.ObjectId(userId);
+  if (payer === 'mine') filter.userId = myId;
+  if (payer === 'partner') filter.userId = { $ne: myId };
   if (q) filter.note = { $regex: escapeRegex(q), $options: 'i' };
   return filter;
 }

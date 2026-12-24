@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
   const { walletId, today } = statsSchema.parse(req.query);
   const wallet = await findMyWallet(walletId, req.userId);
   if (!wallet) return res.status(404).json({ message: 'Không tìm thấy ví' });
-  res.json(await getStats(wallet, today));
+  res.json(await getStats(wallet, today, req.userId));
 });
 
 export default router;

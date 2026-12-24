@@ -3,7 +3,7 @@ import { z } from 'zod';
 import Budget from '../models/Budget.js';
 import Category, { VIETNAMESE } from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
-import { findMyCategory, findMyWallet } from '../utils/wallet.js';
+import { findMyCategory, findMyWallet, findMyWalletToEdit } from '../utils/wallet.js';
 
 const name = z
   .string('Hãy nhập tên danh mục')
@@ -37,7 +37,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const values = createSchema.parse(req.body);
-  const wallet = await findMyWallet(values.walletId, req.userId);
+  const wallet = await findMyWalletToEdit(values.walletId, req.userId);
   if (!wallet) return res.status(404).json(NOT_FOUND);
   if (wallet.type === 'couple' && values.type === 'income') {
     return res.status(400).json({ message: 'Ví đôi chỉ ghi khoản chi' });

@@ -38,14 +38,14 @@ export async function download(path, fileName) {
   URL.revokeObjectURL(url);
 }
 
-// Mã ví cá nhân của người đang đăng nhập
-export async function loadWalletId() {
+// Mã ví của người đang đăng nhập. type: personal hoặc couple
+export async function loadWalletId(type) {
   const wallets = await api('/wallets');
-  return wallets.find((wallet) => wallet.type === 'personal').id;
+  return wallets.find((wallet) => wallet.type === type).id;
 }
 
-// Ví cá nhân và các danh mục trong đó, kể cả danh mục đang ẩn
-export async function loadCategories() {
-  const walletId = await loadWalletId();
+// Mã ví và các danh mục trong ví, kể cả danh mục đang ẩn
+export async function loadCategories(type) {
+  const walletId = await loadWalletId(type);
   return { walletId, categories: await api(`/categories?walletId=${walletId}`) };
 }

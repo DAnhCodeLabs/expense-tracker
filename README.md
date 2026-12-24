@@ -2,17 +2,23 @@
 
 Ứng dụng web ghi lại thu chi hằng ngày. Dùng một mình với ví cá nhân, và khi có đôi thì mở thêm ví chung để biết ai đã trả gì, ai cần gửi ai bao nhiêu.
 
-![Trang đăng nhập](docs/images/dang-nhap.png)
+![Tổng quan của ví cá nhân](docs/images/tong-quan.png)
 
-![Trang giao dịch](docs/images/giao-dich.png)
+![Tổng quan của ví đôi](docs/images/vi-doi.png)
 
-| Danh mục trên máy tính | Trên điện thoại |
+| Giao dịch | Ngân sách |
 |---|---|
-| ![Trang danh mục](docs/images/danh-muc.png) | <img src="docs/images/dien-thoai.png" alt="Trang giao dịch trên điện thoại" width="220"> |
+| ![Trang giao dịch](docs/images/giao-dich.png) | ![Trang ngân sách](docs/images/ngan-sach.png) |
+| **Danh mục** | **Đăng nhập** |
+| ![Trang danh mục](docs/images/danh-muc.png) | ![Trang đăng nhập](docs/images/dang-nhap.png) |
+
+**Trên điện thoại**
+
+<img src="docs/images/dien-thoai.png" alt="Ví cá nhân trên điện thoại" width="220"> <img src="docs/images/dien-thoai-vi-doi.png" alt="Ví đôi trên điện thoại" width="220">
+
+Số liệu trong ảnh là ví dụ.
 
 ## Tính năng
-
-**Đã có**
 
 - Đăng ký, đăng nhập, đăng xuất
 - Tổng quan: số dư hiện có cộng dồn qua các tháng, biểu đồ thu chi 6 tháng, so với tháng trước, chi vào đâu
@@ -20,12 +26,9 @@
 - Danh mục: thêm, sửa, chọn biểu tượng, ẩn, xóa
 - Giao dịch: ghi, sửa, xóa khoản thu và chi; xem theo tháng; lọc, tìm trong ghi chú; báo khi chi vượt thu
 - Ngân sách theo danh mục, tự lặp mỗi tháng: dư thì cộng, vượt thì trừ vào tháng sau; nhắc ở mức 80% và 100%
+- Ví đôi: kết nối bằng mã mời, ghi khoản chi chung, tự tính ai cần gửi ai (chia 50/50), ghi nhận đã gửi tiền
 - Tải giao dịch của tháng ra file Excel có sẵn dòng tổng cộng
 - Giao diện tiếng Việt, dùng được trên máy tính, máy tính bảng và điện thoại
-
-**Đang làm**
-
-- [ ] Ví đôi: kết nối bằng mã mời, chia tiền 50/50, ghi nhận thanh toán
 
 ## Công nghệ
 
@@ -97,6 +100,7 @@ client/                  Giao diện (React)
 │   ├── index.css        Màu sắc, font chữ, hiệu ứng
 │   ├── pages/           Mỗi trang một thư mục
 │   │   ├── auth/        Đăng nhập, đăng ký
+│   │   ├── couple/      Ví đôi: kết nối, tổng quan, gửi tiền
 │   │   ├── home/        Tổng quan
 │   │   ├── transactions/  Giao dịch
 │   │   ├── budgets/     Ngân sách
@@ -111,8 +115,8 @@ server/                  Máy chủ (Express)
 ├── start-mongodb.js     Bật MongoDB khi chạy trên máy
 ├── routes/              Các API
 ├── models/              Khai báo dữ liệu
-├── middlewares/         Kiểm tra đăng nhập trước khi vào API
-├── utils/               Hàm hỗ trợ: tính ngân sách, tạo ví, xuất Excel
+├── middlewares/         Kiểm tra đăng nhập, giới hạn số lần thử
+├── utils/               Hàm hỗ trợ: tính ngân sách, chia tiền, xuất Excel
 └── tests/               Test API và dữ liệu
 
 docs/                    Bản thiết kế và ảnh chụp màn hình
@@ -126,9 +130,10 @@ Code trong dự án viết đơn giản, dễ hiểu cho người mới học, c
 
 ## Vài điểm kỹ thuật
 
-- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử sai trong 15 phút.
-- **Phân quyền:** API danh mục và giao dịch luôn kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
-- **Ràng buộc ở database:** mỗi người một ví cá nhân, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
+- **Bảo mật đăng nhập:** mật khẩu băm bằng bcrypt, JWT nằm trong cookie `httpOnly`, giới hạn 10 lần thử sai trong 15 phút, áp dụng cả khi nhập mã mời.
+- **Phân quyền:** mọi API đụng tới dữ liệu trong ví đều kiểm tra người gọi có phải thành viên của ví không. Người ngoài nhận lỗi 404, nên không biết dữ liệu đó có tồn tại.
+- **Ràng buộc ở database:** mỗi người một ví cá nhân và tối đa một ví đôi, không trùng email, không trùng tên danh mục (so sánh kiểu tiếng Việt, không phân biệt hoa thường). Hai yêu cầu gửi cùng lúc cũng không tạo được dữ liệu trùng.
+- **Chia tiền:** số cần gửi luôn được tính lại từ toàn bộ khoản chi và lần gửi tiền, không lưu sẵn, nên sửa khoản cũ thì số vẫn đúng.
 - **Dễ tiếp cận:** dùng được bằng bàn phím, tôn trọng cài đặt giảm chuyển động, màu biểu đồ phân biệt được với người mù màu.
 
 ## Ghi chú

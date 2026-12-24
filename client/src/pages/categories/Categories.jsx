@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { App, Button, Result, Segmented, Skeleton } from 'antd';
 import { api, loadCategories } from '../../utils/api.js';
 import { stagger, withTransition } from '../../utils/transition.js';
@@ -10,6 +11,8 @@ import HiddenCategories from './HiddenCategories.jsx';
 const GRID = 'grid min-h-48 grid-cols-4 content-start gap-2 roomy:min-h-57 sm:min-h-85! sm:gap-5';
 
 export default function Categories() {
+  const { type: walletType, isReadOnly } = useOutletContext();
+  const isCouple = walletType === 'couple';
   const [walletId, setWalletId] = useState();
   // undefined: đang tải
   const [categories, setCategories] = useState();
@@ -22,7 +25,7 @@ export default function Categories() {
   async function load() {
     setLoadError('');
     try {
-      const loaded = await loadCategories();
+      const loaded = await loadCategories(walletType);
       setWalletId(loaded.walletId);
       setCategories(loaded.categories);
     } catch (err) {
@@ -101,20 +104,27 @@ export default function Categories() {
 
       <header className="text-center">
         <h1 className="text-2xl font-semibold md:text-3xl">Danh mục</h1>
-        <p className="mt-1 text-balance text-ink/70">Chạm vào một danh mục để sửa, ẩn hoặc xóa.</p>
+        <p className="mt-1 text-balance text-ink/70">
+          {isReadOnly ? 'Các danh mục của ví đôi.' : 'Chạm vào một danh mục để sửa, ẩn hoặc xóa.'}
+        </p>
       </header>
 
-      <Segmented
-        block
-        size="large"
-        value={type}
-        onChange={setType}
-        options={[
-          { value: 'expense', label: 'Khoản chi' },
-          { value: 'income', label: 'Khoản thu' },
-        ]}
-        className="mx-auto my-4 w-full max-w-sm shrink-0 tall:md:my-8"
-      />
+      {/* Ví đôi chỉ có khoản chi */}
+      {isCouple ? (
+        <div className="my-2 shrink-0" />
+      ) : (
+        <Segmented
+          block
+          size="large"
+          value={type}
+          onChange={setType}
+          options={[
+            { value: 'expense', label: 'Khoản chi' },
+            { value: 'income', label: 'Khoản thu' },
+          ]}
+          className="mx-auto my-4 w-full max-w-sm shrink-0 tall:md:my-8"
+        />
+      )}
 
       {/* Chỉ phần này cuộn khi có quá nhiều danh mục */}
       <div className="-mx-3 min-h-0 overflow-y-auto px-3 pt-2 pb-5">
@@ -137,30 +147,34 @@ export default function Categories() {
                 >
                   <CategoryTile
                     category={category}
+                    isReadOnly={isReadOnly}
                     onEdit={() => openForm(category)}
                     onHide={() => setHidden(category, true)}
                     onRemove={() => confirmRemove(category)}
                   />
                 </li>
               ))}
-              <li
-                data-slide="add"
-                className="animate-pop"
-                style={{ animationDelay: stagger(visible.length) }}
-              >
-                <AddTile onClick={() => openForm({ type })} />
-              </li>
+              {!isReadOnly && (
+                <li
+                  data-slide="add"
+                  className="animate-pop"
+                  style={{ animationDelay: stagger(visible.length) }}
+                >
+                  <AddTile onClick={() => openForm({ type })} />
+                </li>
+              )}
             </ul>
           )}
       </div>
 
-      {hidden.length > 0 && <HiddenCategories categories={hidden} onShow={(item) => setHidden(item, false)} />}
+      {hidden.length > 0 && !isReadOnly && <HiddenCategories categories={hidden} onShow={(item) => setHidden(item, false)} />}
 
       <CategoryForm
         key={form.key}
         open={form.open}
         walletId={walletId}
         category={form.category}
+        canChooseType={!form.category.id && !isCouple}
         onClose={closeForm}
         onSaved={save}
       />

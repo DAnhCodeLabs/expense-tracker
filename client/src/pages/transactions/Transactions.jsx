@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { App, Button, Result } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
@@ -6,14 +7,19 @@ import { api, download, loadCategories } from '../../utils/api.js';
 import LoadingRows from '../../components/LoadingRows.jsx';
 import MonthPicker from '../../components/MonthPicker.jsx';
 import { withTransition } from '../../utils/transition.js';
+import CoupleMonthCard from '../couple/CoupleMonthCard.jsx';
+import ReadOnlyNotice from '../couple/ReadOnlyNotice.jsx';
 import MonthCard from './MonthCard.jsx';
 import TransactionFilters from './TransactionFilters.jsx';
 import TransactionForm from './TransactionForm.jsx';
 import TransactionList from './TransactionList.jsx';
 
-const NO_FILTER = { type: '', categoryId: null, q: '' };
+// payer: ai trả, chỉ dùng cho ví đôi
+const NO_FILTER = { type: '', payer: '', categoryId: null, q: '' };
 
 export default function Transactions() {
+  const { type: walletType, partner, isReadOnly } = useOutletContext();
+  const isCouple = walletType === 'couple';
   // { walletId, categories }, undefined khi chưa tải xong
   const [wallet, setWallet] = useState();
   const categories = wallet?.categories;
@@ -45,7 +51,7 @@ export default function Transactions() {
       setLoading(true);
       setError('');
       try {
-        const current = wallet ?? (await loadCategories());
+        const current = wallet ?? (await loadCategories(walletType));
         const result = await fetchPage(current.walletId, 1);
         if (!isLatest) return;
         setWallet(current);
@@ -89,6 +95,12 @@ export default function Transactions() {
   }
 
   function openForm(transaction) {
+    if (isReadOnly) return;
+    // Trong ví đôi, ai ghi thì người đó sửa
+    if (isCouple && transaction.id && !transaction.isMine) {
+      message.info(`Khoản này do ${partner.name} ghi, chỉ ${partner.name} sửa được`);
+      return;
+    }
     setForm(({ key }) => ({ key: key + 1, open: true, transaction }));
   }
 
@@ -116,11 +128,22 @@ export default function Transactions() {
         <MonthPicker month={month} onChange={setMonth} />
       </header>
 
-      <MonthCard income={data?.income} expense={data?.expense} isLoading={!data && !error} />
+      {isReadOnly && <ReadOnlyNotice partnerName={partner.name} />}
+      {isCouple ? (
+        <CoupleMonthCard
+          mine={data?.mine}
+          partner={data?.partner}
+          partnerName={partner.name}
+          isLoading={!data && !error}
+        />
+      ) : (
+        <MonthCard income={data?.income} expense={data?.expense} isLoading={!data && !error} />
+      )}
 
       <TransactionFilters
         filter={filter}
         categories={categories}
+        partnerName={partner?.name}
         onChange={(change) => setFilter((current) => ({ ...current, ...change }))}
         onExport={exportExcel}
       />
@@ -140,8 +163,10 @@ export default function Transactions() {
             key={monthText}
             data={data}
             categories={categories}
+            partnerName={partner?.name}
             isDimmed={loading}
             isFiltered={isFiltered}
+            isReadOnly={isReadOnly}
             onClearFilter={() => setFilter(NO_FILTER)}
             onLoadMore={loadMore}
             onOpen={openForm}
@@ -150,25 +175,28 @@ export default function Transactions() {
       </section>
 
       {/* Nền mờ dần để nút không đè lên chữ của các dòng phía sau */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-0 z-10 flex h-20 items-end justify-center bg-linear-to-t from-white via-white/90 to-transparent pb-3 sm:inset-x-8 tall:h-28 tall:pb-5">
-        <Button
-          type="primary"
-          size="large"
-          shape="round"
-          icon={<PlusOutlined />}
-          disabled={!categories}
-          onClick={() => openForm({})}
-          className="pointer-events-auto px-7! font-semibold shadow-xl! shadow-note/40! motion-safe:animate-rise"
-        >
-          Ghi khoản mới
-        </Button>
-      </div>
+      {!isReadOnly && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-0 z-10 flex h-20 items-end justify-center bg-linear-to-t from-white via-white/90 to-transparent pb-3 sm:inset-x-8 tall:h-28 tall:pb-5">
+          <Button
+            type="primary"
+            size="large"
+            shape="round"
+            icon={<PlusOutlined />}
+            disabled={!categories}
+            onClick={() => openForm({})}
+            className="pointer-events-auto px-7! font-semibold shadow-xl! shadow-note/40! motion-safe:animate-rise"
+          >
+            Ghi khoản mới
+          </Button>
+        </div>
+      )}
 
       <TransactionForm
         key={form.key}
         open={form.open}
         transaction={form.transaction}
         walletId={wallet?.walletId}
+        isCouple={isCouple}
         categories={categories ?? []}
         onClose={closeForm}
         onSaved={handleSaved}

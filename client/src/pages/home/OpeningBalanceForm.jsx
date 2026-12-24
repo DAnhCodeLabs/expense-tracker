@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { App, Form, Modal } from 'antd';
+import { App, Form } from 'antd';
+import FormModal from '../../components/FormModal.jsx';
 import MoneyField from '../../components/MoneyField.jsx';
 import { api } from '../../utils/api.js';
 
@@ -23,20 +24,15 @@ export default function OpeningBalanceForm({ open, walletId, openingBalance, onC
   }
 
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={<span className="block text-center">Số tiền ban đầu</span>}
+      title="Số tiền ban đầu"
       okText="Lưu"
-      cancelText="Hủy"
-      centered
-      width={420}
-      destroyOnHidden
-      confirmLoading={saving}
-      afterOpenChange={(isOpen) => isOpen && form.getFieldInstance('amount')?.focus()}
-      okButtonProps={{ size: 'large', className: 'flex-1', htmlType: 'submit', form: 'balance-form' }}
-      cancelButtonProps={{ size: 'large', className: 'flex-1' }}
-      styles={{ footer: { display: 'flex' } }}
-      onCancel={onClose}
+      form={form}
+      formId="balance-form"
+      focusField="amount"
+      saving={saving}
+      onClose={onClose}
     >
       <p className="mt-3 mb-2 text-center text-sm text-balance text-ink/70">
         Tổng tiền mặt và tiền trong tài khoản bạn có trước khoản đầu tiên ghi ở đây. Chưa có thì nhập 0.
@@ -51,6 +47,6 @@ export default function OpeningBalanceForm({ open, walletId, openingBalance, onC
       >
         <MoneyField form={form} label="Số tiền ban đầu" min={0} />
       </Form>
-    </Modal>
+    </FormModal>
   );
 }

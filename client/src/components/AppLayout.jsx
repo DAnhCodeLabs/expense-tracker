@@ -1,6 +1,6 @@
-import { Suspense, useEffect } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { App, Button, Spin } from 'antd';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { App, Button } from 'antd';
 import {
   AppstoreOutlined,
   HomeOutlined,
@@ -9,9 +9,12 @@ import {
   SwapOutlined,
 } from '@ant-design/icons';
 import { api } from '../utils/api.js';
+import CoupleWallet from '../pages/couple/CoupleWallet.jsx';
 import Logo from './Logo.jsx';
+import PageOutlet from './PageOutlet.jsx';
 import Rosette from './Rosette.jsx';
 import { preloadPages } from '../pages/lazyPages.js';
+import WalletSwitch from './WalletSwitch.jsx';
 
 const PAGES = [
   { path: '/', label: 'Tổng quan', icon: <HomeOutlined /> },
@@ -20,9 +23,26 @@ const PAGES = [
   { path: '/categories', label: 'Danh mục', icon: <AppstoreOutlined /> },
 ];
 
+const PERSONAL = { type: 'personal' };
+// Nhớ ví đang xem để tải lại trang vẫn ở ví đó
+const STORAGE_KEY = 'walletType';
+
 // Khung chung. Máy tính: menu bên trái. Điện thoại: menu dưới đáy
 export default function AppLayout({ user, onLogout }) {
   const { pathname } = useLocation();
+  const [walletType, setWalletType] = useState(() => localStorage.getItem(STORAGE_KEY) ?? 'personal');
+  const isCouple = walletType === 'couple';
+
+  function changeWallet(type) {
+    localStorage.setItem(STORAGE_KEY, type);
+    setWalletType(type);
+  }
+
+  function handleLogout() {
+    // Người đăng nhập sau bắt đầu ở ví cá nhân
+    localStorage.removeItem(STORAGE_KEY);
+    onLogout();
+  }
 
   // Tải sẵn các trang khác khi rảnh, để lần đầu chuyển trang không phải chờ
   useEffect(() => {
@@ -34,31 +54,24 @@ export default function AppLayout({ user, onLogout }) {
     <div className="relative isolate grid h-dvh grid-cols-[1fr_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-ink text-white md:grid-cols-[var(--sidebar)_minmax(0,1fr)]">
       <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,#0b5c8a_0%,transparent_45%)]" />
+        {/* Ánh hồng hiện dần khi xem ví đôi */}
+        <div
+          className={`absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,#8a3359_0%,transparent_45%)] transition-opacity duration-700 ${isCouple ? '' : 'opacity-0'}`}
+        />
         <Rosette className="absolute -bottom-40 -left-40 hidden w-96 text-sky-300/30 md:block" />
       </div>
 
-      <div className="px-5 py-4 md:px-6 md:py-7">
-        <Logo />
+      <div className="flex items-center gap-2 px-3 py-2.5 md:flex-col md:items-stretch md:gap-5 md:px-6 md:pt-7 md:pb-3">
+        <Logo isCompact />
+        <WalletSwitch type={walletType} onChange={changeWallet} />
       </div>
 
       <Menu pathname={pathname} />
 
-      <UserBox user={user} onLogout={onLogout} />
+      <UserBox user={user} onLogout={handleLogout} />
 
       <main className="col-span-2 row-start-2 min-h-0 overflow-hidden rounded-3xl bg-paper text-ink md:col-span-1 md:col-start-2 md:row-span-3 md:row-start-1 md:rounded-none md:rounded-l-[2.5rem]">
-        {/* Từng trang tự có hiệu ứng xuất hiện. Không làm mờ cả trang ở đây nữa:
-            hai lớp mờ chồng nhau làm điện thoại bị giật */}
-        <div key={pathname} className="h-full">
-          <Suspense
-            fallback={
-              <div className="flex h-full items-center justify-center">
-                <Spin delay={300} />
-              </div>
-            }
-          >
-            <Outlet />
-          </Suspense>
-        </div>
+        {isCouple ? <CoupleWallet /> : <PageOutlet wallet={PERSONAL} />}
       </main>
     </div>
   );
@@ -119,7 +132,7 @@ function UserBox({ user, onLogout }) {
   }
 
   return (
-    <div className="col-start-2 row-start-1 flex items-center gap-3 px-5 md:col-start-1 md:row-start-3 md:px-6 md:py-6">
+    <div className="col-start-2 row-start-1 flex items-center gap-3 px-3 md:col-start-1 md:row-start-3 md:px-6 md:py-6">
       <span
         aria-hidden="true"
         className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold md:flex"

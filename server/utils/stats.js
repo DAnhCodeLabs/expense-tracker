@@ -1,20 +1,33 @@
 import Category from '../models/Category.js';
+import Transaction from '../models/Transaction.js';
+import { getShares } from './debt.js';
 import { listMonths, previousMonth } from './fields.js';
-import { getCategoryTotals, getTotals } from './transactionQueries.js';
+import { filterByMonth, getCategoryTotals, getTotals } from './transactionQueries.js';
 
 const MONTH_COUNT = 6;
 
-// Số dư hiện có và thu chi 6 tháng gần nhất. today: YYYY-MM-DD
-export async function getStats(wallet, today) {
-  const walletId = wallet._id;
+// Số liệu 6 tháng gần nhất cho trang Tổng quan. today: YYYY-MM-DD.
+// Ví cá nhân có thêm số dư hiện có, ví đôi có thêm mỗi người đã trả bao nhiêu
+export async function getStats(wallet, today, userId) {
+  const months = await getMonths(wallet._id, today);
+  if (wallet.type === 'couple') return { months: await addShares(months, wallet._id, userId) };
+
+  const { income, expense } = await getTotals({ walletId: wallet._id });
+  return {
+    openingBalance: wallet.openingBalance,
+    balance: wallet.openingBalance + income - expense,
+    months,
+  };
+}
+
+async function getMonths(walletId, today) {
   const currentMonth = today.slice(0, 7);
 
   // Lấy dư một tháng, để tháng đầu tiên trong 6 tháng cũng có tháng trước mà so
   let firstMonth = currentMonth;
   for (let i = 0; i < MONTH_COUNT; i++) firstMonth = previousMonth(firstMonth);
 
-  const [allTime, samePeriod, getTotal, categories] = await Promise.all([
-    getTotals({ walletId }),
+  const [samePeriod, getTotal, categories] = await Promise.all([
     getTotals(filterSamePeriod(walletId, today)),
     getCategoryTotals(walletId, firstMonth, currentMonth),
     Category.find({ walletId }),
@@ -30,12 +43,17 @@ export async function getStats(wallet, today) {
   }
   // Tháng này chưa hết nên chỉ so với cùng số ngày của tháng trước
   months.at(-1).previous = samePeriod;
+  return months.slice(1);
+}
 
-  return {
-    openingBalance: wallet.openingBalance,
-    balance: wallet.openingBalance + allTime.income - allTime.expense,
-    months: months.slice(1),
-  };
+// Thêm mine, partner: mỗi người đã trả bao nhiêu trong từng tháng
+function addShares(months, walletId, userId) {
+  return Promise.all(
+    months.map(async (item) => ({
+      ...item,
+      ...(await getShares(Transaction, filterByMonth(walletId, item.month), userId)),
+    })),
+  );
 }
 
 // Tổng thu, chi của một tháng và các danh mục đã chi, nhiều nhất ở trên

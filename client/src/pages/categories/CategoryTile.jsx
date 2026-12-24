@@ -8,7 +8,7 @@ const TILE_ICON =
   'size-12 text-2xl duration-300 group-hover:scale-110 sm:size-16 sm:text-3xl';
 
 // Một ô danh mục. Chạm vào thì mở menu sửa, ẩn, xóa
-export function CategoryTile({ category, onEdit, onHide, onRemove }) {
+export function CategoryTile({ category, isReadOnly, onEdit, onHide, onRemove }) {
   const items = [
     { key: 'edit', label: 'Sửa', icon: <EditOutlined />, onClick: onEdit },
     { key: 'hide', label: 'Ẩn', icon: <EyeInvisibleOutlined />, onClick: onHide },
@@ -17,7 +17,7 @@ export function CategoryTile({ category, onEdit, onHide, onRemove }) {
   ];
 
   return (
-    <Dropdown menu={{ items }} trigger={['click']} placement="bottom">
+    <Dropdown disabled={isReadOnly} menu={{ items }} trigger={['click']} placement="bottom">
       <button
         type="button"
         className={`${TILE} border-transparent bg-white shadow-sm ring-1 ring-ink/5 hover:-translate-y-1 hover:shadow-lg hover:shadow-ink/10`}

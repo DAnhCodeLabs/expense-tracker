@@ -4,7 +4,7 @@ import { formatMoney } from '../utils/format.js';
 const MAX_AMOUNT = 999_999_999_999;
 
 // Ô nhập số tiền cỡ lớn kèm gợi ý, dùng trong form. Tên trường là amount
-export default function MoneyField({ form, label, min = 1 }) {
+export default function MoneyField({ form, label, min = 1, max = MAX_AMOUNT }) {
   return (
     <>
       <Form.Item
@@ -18,7 +18,7 @@ export default function MoneyField({ form, label, min = 1 }) {
           inputMode="numeric"
           controls={false}
           min={min}
-          max={MAX_AMOUNT}
+          max={max}
           precision={0}
           // Chữ "đ" ẩn bên trái để số tiền vẫn nằm chính giữa
           prefix={<span className="invisible text-lg">đ</span>}
@@ -30,15 +30,15 @@ export default function MoneyField({ form, label, min = 1 }) {
           className="w-full! text-3xl! font-semibold [&_input]:text-center!"
         />
       </Form.Item>
-      <AmountHints form={form} />
+      <AmountHints form={form} max={max} />
     </>
   );
 }
 
 // Gõ 50 thì gợi ý 50.000đ, 500.000đ, 5.000.000đ để khỏi gõ nhiều số 0
-function AmountHints({ form }) {
+function AmountHints({ form, max }) {
   const amount = Form.useWatch('amount', form);
-  const hints = amount > 0 && amount < 1000 ? [1000, 10000, 100000].map((times) => amount * times) : [];
+  const hints = amount > 0 && amount < 1000 ? [1000, 10000, 100000].map((times) => amount * times).filter((hint) => hint <= max) : [];
 
   return (
     <div className="mb-3 flex h-8 items-center justify-center gap-2">

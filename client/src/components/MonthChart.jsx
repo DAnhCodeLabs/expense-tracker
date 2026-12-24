@@ -1,11 +1,12 @@
 import dayjs from 'dayjs';
 import { Tooltip } from 'antd';
-import { formatMoney, formatShortMoney } from '../../utils/format.js';
-import { stagger } from '../../utils/transition.js';
+import { formatMoney, formatShortMoney } from '../utils/format.js';
+import { stagger } from '../utils/transition.js';
 
-// Mỗi tháng hai cột: vàng là thu, xanh là chi. Chạm vào một tháng để xem chi tiết tháng đó
-export default function MonthChart({ months, selectedIndex, onSelect }) {
-  const highest = Math.max(...months.flatMap((item) => [item.income, item.expense]));
+// Mỗi tháng hai cột. Chạm vào một tháng để xem chi tiết tháng đó.
+// series: hai loại cột, mỗi loại gồm name, color và field là tên trường số tiền trong months
+export default function MonthChart({ months, series, selectedIndex, onSelect }) {
+  const highest = Math.max(...months.flatMap((item) => series.map(({ field }) => item[field])));
   if (highest === 0) {
     return <p className="m-auto py-10 text-center text-ink/70">Biểu đồ sẽ hiện khi bạn ghi khoản đầu tiên</p>;
   }
@@ -39,21 +40,22 @@ export default function MonthChart({ months, selectedIndex, onSelect }) {
 
         <div className="absolute inset-x-0 top-0 -bottom-8 grid grid-cols-6">
           {months.map((item, index) => {
-            const name = dayjs(item.month).format('[Tháng] M/YYYY');
-            const detail = `Thu ${formatMoney(item.income)}, chi ${formatMoney(item.expense)}`;
+            const monthName = dayjs(item.month).format('[Tháng] M/YYYY');
+            const detail = series.map(({ name, field }) => `${name} ${formatMoney(item[field])}`).join(', ');
             const isSelected = index === selectedIndex;
             return (
-              <Tooltip key={item.month} title={`${name}: ${detail}`}>
+              <Tooltip key={item.month} title={`${monthName}: ${detail}`}>
                 <button
                   type="button"
-                  aria-label={`${name}: ${detail}`}
+                  aria-label={`${monthName}: ${detail}`}
                   aria-pressed={isSelected}
                   onClick={() => onSelect(index)}
                   className="group flex cursor-pointer flex-col rounded-xl focus-visible:outline-2 focus-visible:outline-note"
                 >
                   <span className="flex w-full flex-1 items-end justify-center gap-0.5">
-                    <Column percent={(item.income / top) * 100} color="bg-gold" delay={stagger(index * 2)} />
-                    <Column percent={(item.expense / top) * 100} color="bg-note" delay={stagger(index * 2 + 1)} />
+                    {series.map(({ field, color }) => (
+                      <Column key={field} percent={(item[field] / top) * 100} color={color} delay={stagger(index * 2)} />
+                    ))}
                   </span>
                   <span className={`h-8 w-full pt-1.5 text-sm ${isSelected ? 'font-semibold' : 'text-ink/70'}`}>
                     T{dayjs(item.month).format('M')}

@@ -5,9 +5,11 @@ import mongoose from 'mongoose';
 import { z, ZodError } from 'zod';
 import { requireLogin } from './middlewares/auth.js';
 import { serveClient } from './utils/serveClient.js';
+import { ReadOnlyWalletError } from './utils/wallet.js';
 import authRoutes from './routes/auth.js';
 import budgetRoutes from './routes/budgets.js';
 import categoryRoutes from './routes/categories.js';
+import settlementRoutes from './routes/settlements.js';
 import statsRoutes from './routes/stats.js';
 import transactionRoutes from './routes/transactions.js';
 import walletRoutes from './routes/wallets.js';
@@ -39,6 +41,7 @@ app.use('/api/categories', requireLogin, categoryRoutes);
 app.use('/api/transactions', requireLogin, transactionRoutes);
 app.use('/api/budgets', requireLogin, budgetRoutes);
 app.use('/api/stats', requireLogin, statsRoutes);
+app.use('/api/settlements', requireLogin, settlementRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Không tìm thấy API này' });
@@ -51,6 +54,9 @@ if (process.env.NODE_ENV === 'production') serveClient(app);
 app.use((err, req, res, next) => {
   if (err instanceof ZodError) {
     return res.status(400).json({ message: err.issues[0].message });
+  }
+  if (err instanceof ReadOnlyWalletError) {
+    return res.status(403).json({ message: err.message });
   }
   // Mã 11000: MongoDB từ chối vì trùng dữ liệu
   if (err.code === 11000) {
