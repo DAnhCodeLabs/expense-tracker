@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, Input, Result, Segmented, Select, Skeleton } from 'antd';
-import {
-  FileExcelOutlined,
-  PlusOutlined,
-  SearchOutlined,
-} from '@ant-design/icons';
+import { App, Button, Result } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import { api, download, loadCategories } from '../../utils/api.js';
+import LoadingRows from '../../components/LoadingRows.jsx';
 import MonthPicker from '../../components/MonthPicker.jsx';
 import { withTransition } from '../../utils/transition.js';
 import MonthCard from './MonthCard.jsx';
+import TransactionFilters from './TransactionFilters.jsx';
 import TransactionForm from './TransactionForm.jsx';
 import TransactionList from './TransactionList.jsx';
 
@@ -64,6 +62,10 @@ export default function Transactions() {
     };
   }, [monthText, filter, version]);
 
+  function reload() {
+    setVersion((current) => current + 1);
+  }
+
   async function loadMore() {
     const page = data.page + 1;
     try {
@@ -98,7 +100,7 @@ export default function Transactions() {
     closeForm();
     // Chuyển tới tháng của khoản vừa ghi để người dùng thấy nó
     if (date) setMonth(dayjs(date).startOf('month'));
-    setVersion((current) => current + 1);
+    reload();
   }
 
   const isFiltered = Object.values(filter).some(Boolean);
@@ -116,7 +118,7 @@ export default function Transactions() {
 
       <MonthCard income={data?.income} expense={data?.expense} isLoading={!data && !error} />
 
-      <Filters
+      <TransactionFilters
         filter={filter}
         categories={categories}
         onChange={(change) => setFilter((current) => ({ ...current, ...change }))}
@@ -129,19 +131,11 @@ export default function Transactions() {
         aria-busy={loading}
         className="min-h-0 flex-1 overflow-y-auto rounded-t-3xl bg-white shadow-sm ring-1 ring-ink/5"
       >
-        {error ? (
-          <Result
-            status="warning"
-            title={error}
-            extra={<Button onClick={() => setVersion((current) => current + 1)}>Tải lại</Button>}
-          />
-        ) : !data ? (
-          <div className="animate-late space-y-5 p-6">
-            {[1, 2, 3, 4].map((row) => (
-              <Skeleton key={row} active avatar={{ shape: 'square' }} title={false} paragraph={{ rows: 2 }} />
-            ))}
-          </div>
-        ) : (
+        {error && (
+          <Result status="warning" title={error} extra={<Button onClick={reload}>Tải lại</Button>} />
+        )}
+        {!error && !data && <LoadingRows />}
+        {!error && data && (
           <TransactionList
             key={monthText}
             data={data}
@@ -178,72 +172,6 @@ export default function Transactions() {
         categories={categories ?? []}
         onClose={closeForm}
         onSaved={handleSaved}
-      />
-    </div>
-  );
-}
-
-function Filters({ filter, categories = [], onChange, onExport }) {
-  const [text, setText] = useState(filter.q);
-
-  // Chờ người dùng ngừng gõ rồi mới tìm
-  useEffect(() => {
-    if (text === filter.q) return;
-    const timer = setTimeout(() => onChange({ q: text }), 300);
-    return () => clearTimeout(timer);
-  }, [text]);
-
-  // Bấm "Bỏ lọc" thì xóa luôn chữ trong ô tìm
-  useEffect(() => setText(filter.q), [filter.q]);
-
-  const options = categories
-    .filter((category) => !filter.type || category.type === filter.type)
-    .map((category) => ({ value: category.id, label: category.name }));
-
-  return (
-    <div className="flex shrink-0 flex-wrap gap-x-2 gap-y-1">
-      <Segmented
-        block
-        value={filter.type}
-        // Đổi thu, chi thì bỏ danh mục đang lọc, vì danh mục chỉ thuộc một loại
-        onChange={(type) => onChange({ type, categoryId: null })}
-        options={[
-          { value: '', label: 'Tất cả' },
-          { value: 'expense', label: 'Chi' },
-          { value: 'income', label: 'Thu' },
-        ]}
-        className="min-w-0 flex-1 max-[23rem]:[&_.ant-segmented-item-label]:px-1 lg:w-56 lg:flex-none"
-      />
-      <Button
-        aria-label="Tải Excel"
-        title="Tải các giao dịch của tháng này về file Excel"
-        icon={<FileExcelOutlined className="text-emerald-700" />}
-        disabled={categories.length === 0}
-        onClick={onExport}
-        className="lg:order-last"
-      >
-        Tải Excel
-      </Button>
-      {/* Dưới cỡ máy tính: ngắt xuống hàng thứ hai */}
-      <div className="basis-full lg:hidden" />
-      <Select
-        allowClear
-        aria-label="Lọc theo danh mục"
-        placeholder="Danh mục"
-        value={filter.categoryId}
-        options={options}
-        onChange={(categoryId = null) => onChange({ categoryId })}
-        className="w-32 sm:w-44"
-      />
-      <Input
-        allowClear
-        aria-label="Tìm trong ghi chú"
-        placeholder="Tìm trong ghi chú"
-        prefix={<SearchOutlined />}
-        value={text}
-        maxLength={50}
-        onChange={(event) => setText(event.target.value)}
-        className="min-w-0 flex-1"
       />
     </div>
   );

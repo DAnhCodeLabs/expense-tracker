@@ -122,7 +122,7 @@ docs/                    Bản thiết kế và ảnh chụp màn hình
 
 Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API: [docs/THIET-KE.md](docs/THIET-KE.md).
 
-Code trong dự án ưu tiên đơn giản, dễ hiểu cho người mới học: xem [Quy tắc viết code](docs/THIET-KE.md#14-quy-tắc-viết-code).
+Code trong dự án viết đơn giản, dễ hiểu cho người mới học, còn tính năng vẫn làm đủ như sản phẩm chạy thật: xem [Quy tắc viết code](docs/THIET-KE.md#14-quy-tắc-viết-code).
 
 ## Vài điểm kỹ thuật
 

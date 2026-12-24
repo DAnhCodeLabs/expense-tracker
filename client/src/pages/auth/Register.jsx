@@ -93,7 +93,11 @@ function PasswordStrength({ password }) {
 // 0: chưa đủ 8 ký tự. Sau đó cộng điểm khi dài hơn và khi trộn nhiều loại ký tự
 function getStrength(password) {
   if (password.length < 8) return 0;
-  const isLong = password.length >= 12;
-  const isMixed = /\p{L}/u.test(password) && /[^\p{L}]/u.test(password);
-  return 1 + isLong + isMixed;
+  const hasLetter = /\p{L}/u.test(password);
+  const hasOther = /[^\p{L}]/u.test(password); // số, dấu câu, khoảng trắng...
+
+  let strength = 1;
+  if (password.length >= 12) strength += 1;
+  if (hasLetter && hasOther) strength += 1;
+  return strength;
 }

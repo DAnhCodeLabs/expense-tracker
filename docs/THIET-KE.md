@@ -362,6 +362,8 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 
 Mục tiêu: người mới học lập trình web đọc vào là hiểu. Có nhiều cách làm thì chọn cách **dễ hiểu nhất**, không chọn cách hay nhất hay ngắn nhất.
 
+**Code đơn giản, nhưng tính năng phải đạt mức chạy thật (production).** Đơn giản là ở cách viết, không phải làm thiếu nghiệp vụ hay bỏ qua trường hợp lỗi.
+
 **Code**
 
 - Mỗi hàm làm một việc. Tên hàm, tên biến nói rõ nó là gì, không viết tắt
@@ -379,6 +381,16 @@ Mục tiêu: người mới học lập trình web đọc vào là hiểu. Có n
 - File dài quá khoảng 200 dòng thì xem lại để tách
 - Không lồng thư mục quá sâu. Phần chỉ một trang dùng thì để trong thư mục của trang đó
 
-**Không được bỏ để cho gọn:** kiểm tra dữ liệu nhập, phân quyền, xử lý lỗi và test.
+**Mỗi tính năng phải có đủ, không được bỏ để cho gọn**
 
-Quy tắc áp dụng cho code mới từ ngày 24/12/2026. Một số file cũ như `Budgets.jsx`, `Transactions.jsx` và `transition.js` chưa theo đúng, sẽ viết gọn lại dần.
+- Nghiệp vụ đúng và đủ theo mục 5, kể cả trường hợp hiếm: số 0, số rất lớn, cuối tháng, sang năm mới
+- Server luôn tự kiểm tra dữ liệu nhập và phân quyền, không tin giao diện
+- Mất mạng, server lỗi hay hết phiên đăng nhập đều có thông báo tiếng Việt dễ hiểu, không mất dữ liệu đang nhập
+- Bấm hai lần liền hoặc hai yêu cầu cùng lúc không tạo dữ liệu trùng hay sai
+- Có trạng thái đang tải, trống và lỗi; dùng được trên điện thoại
+- Mật khẩu, khóa bí mật không nằm trong code
+- Có test cho luồng chính, trường hợp biên và trường hợp lỗi
+
+Khi hai mục tiêu mâu thuẫn thì **đúng và an toàn đứng trước**, rồi mới tới đơn giản. Đoạn buộc phải phức tạp thì tách riêng và ghi chú kỹ.
+
+Quy tắc áp dụng từ ngày 24/12/2026. Code cũ đã được rà và viết lại theo quy tắc này.

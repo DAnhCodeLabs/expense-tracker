@@ -7,10 +7,17 @@ export function describeBudget({ available, spent }) {
   if (left === 0) return { level: 'over', text: 'Đã dùng hết' };
   // Làm tròn xuống để 99,6% không hiện thành 100%
   const percent = Math.floor((spent / available) * 100);
-  return {
-    level: percent >= 80 ? 'near' : 'ok',
-    text: `${percent >= 80 ? 'Sắp hết: đã' : 'Đã'} dùng ${percent}%, còn ${formatMoney(left)}`,
-  };
+  if (percent >= 80) {
+    return { level: 'near', text: `Sắp hết: đã dùng ${percent}%, còn ${formatMoney(left)}` };
+  }
+  return { level: 'ok', text: `Đã dùng ${percent}%, còn ${formatMoney(left)}` };
+}
+
+// Đã chi bao nhiêu phần trăm, tối đa 100, để vẽ thanh tiến độ
+export function getSpentPercent({ available, spent }) {
+  // Tháng trước vượt quá nhiều thì số được tiêu có thể bằng 0 hoặc âm: vẽ thanh đầy
+  if (available <= 0) return 100;
+  return Math.min(100, (spent / available) * 100);
 }
 
 // Phần chuyển từ tháng trước sang, rỗng nếu không có

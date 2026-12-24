@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
 import { App, Button, DatePicker, Form, Input, Modal, Segmented } from 'antd';
-import { CategoryIcon } from '../../components/CategoryIcon.jsx';
 import { api } from '../../utils/api.js';
 import { describeBudget } from '../../utils/budgetStatus.js';
 import { formatMoney } from '../../utils/format.js';
 import MoneyField from '../../components/MoneyField.jsx';
+import CategoryPicker from './CategoryPicker.jsx';
 
 // Hộp thoại dùng chung cho ghi mới và sửa. transaction có id là sửa
 export default function TransactionForm({ open, transaction, walletId, categories, onClose, onSaved }) {
@@ -29,9 +29,13 @@ export default function TransactionForm({ open, transaction, walletId, categorie
     setSaving(true);
     try {
       const body = { amount, categoryId, note, date: date.format('YYYY-MM-DD') };
-      if (isEdit) await api(`/transactions/${transaction.id}`, { method: 'PUT', body });
-      else await api('/transactions', { method: 'POST', body });
-      message.success(isEdit ? 'Đã lưu thay đổi' : `Đã ghi ${formatMoney(amount)}`);
+      if (isEdit) {
+        await api(`/transactions/${transaction.id}`, { method: 'PUT', body });
+        message.success('Đã lưu thay đổi');
+      } else {
+        await api('/transactions', { method: 'POST', body });
+        message.success(`Đã ghi ${formatMoney(amount)}`);
+      }
       onSaved(body.date);
       if (type === 'expense') remindBudget(body);
     } catch (err) {
@@ -152,36 +156,5 @@ export default function TransactionForm({ open, transaction, walletId, categorie
         </div>
       </Form>
     </Modal>
-  );
-}
-
-// value và onChange do Form.Item truyền vào
-function CategoryPicker({ categories, value, onChange }) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Danh mục"
-      className="grid max-h-44 grid-cols-4 gap-1 overflow-y-auto"
-    >
-      {categories.map((category, index) => (
-        <label
-          key={category.id}
-          className="min-w-0 animate-pop cursor-pointer"
-          style={{ animationDelay: `${index * 30}ms` }}
-        >
-          <input
-            type="radio"
-            name="category"
-            checked={value === category.id}
-            onChange={() => onChange(category.id)}
-            className="peer sr-only"
-          />
-          <span className="flex flex-col items-center gap-1 rounded-2xl border-2 border-transparent py-1.5 text-sm transition peer-checked:border-note peer-checked:bg-note/5 peer-focus-visible:outline-2 peer-focus-visible:outline-note hover:bg-paper">
-            <CategoryIcon icon={category.icon} type={category.type} className="size-10 text-xl" />
-            <span className="w-full truncate px-1 text-center">{category.name}</span>
-          </span>
-        </label>
-      ))}
-    </div>
   );
 }

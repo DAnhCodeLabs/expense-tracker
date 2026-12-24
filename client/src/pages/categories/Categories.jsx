@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react';
-import { App, Button, Dropdown, Result, Segmented, Skeleton } from 'antd';
-import {
-  DeleteOutlined,
-  EditOutlined,
-  EyeInvisibleOutlined,
-  EyeOutlined,
-  PlusOutlined,
-} from '@ant-design/icons';
+import { App, Button, Result, Segmented, Skeleton } from 'antd';
 import { api, loadCategories } from '../../utils/api.js';
 import { stagger, withTransition } from '../../utils/transition.js';
 import CategoryForm from './CategoryForm.jsx';
-import { CategoryIcon } from '../../components/CategoryIcon.jsx';
+import { AddTile, CategoryTile } from './CategoryTile.jsx';
+import HiddenCategories from './HiddenCategories.jsx';
 
 // Cao tối thiểu bằng 2 hàng, để tiêu đề không nhảy khi chuyển giữa khoản chi và khoản thu
 const GRID = 'grid min-h-48 grid-cols-4 content-start gap-2 roomy:min-h-57 sm:min-h-85! sm:gap-5';
@@ -51,13 +45,7 @@ export default function Categories() {
   function save(category) {
     closeForm();
     setType(category.type);
-    withTransition(() =>
-      setCategories((current) =>
-        current.some((item) => item.id === category.id)
-          ? current.map((item) => (item.id === category.id ? category : item))
-          : [...current, category],
-      ),
-    );
+    withTransition(() => setCategories((current) => replaceOrAdd(current, category)));
   }
 
   async function setHidden(category, hidden) {
@@ -166,7 +154,7 @@ export default function Categories() {
           )}
       </div>
 
-      {hidden.length > 0 && <HiddenList categories={hidden} onShow={(item) => setHidden(item, false)} />}
+      {hidden.length > 0 && <HiddenCategories categories={hidden} onShow={(item) => setHidden(item, false)} />}
 
       <CategoryForm
         key={form.key}
@@ -180,59 +168,11 @@ export default function Categories() {
   );
 }
 
-const TILE =
-  'group flex h-full w-full cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 px-1 py-1.5 text-sm transition duration-300 focus-visible:outline-2 focus-visible:outline-note active:scale-95 roomy:py-3 sm:gap-3 sm:rounded-3xl sm:py-5! sm:text-base';
-const TILE_ICON =
-  'size-12 text-2xl duration-300 group-hover:scale-110 sm:size-16 sm:text-3xl';
-
-function CategoryTile({ category, onEdit, onHide, onRemove }) {
-  const items = [
-    { key: 'edit', label: 'Sửa', icon: <EditOutlined />, onClick: onEdit },
-    { key: 'hide', label: 'Ẩn', icon: <EyeInvisibleOutlined />, onClick: onHide },
-    { type: 'divider' },
-    { key: 'remove', label: 'Xóa', icon: <DeleteOutlined />, danger: true, onClick: onRemove },
-  ];
-
-  return (
-    <Dropdown menu={{ items }} trigger={['click']} placement="bottom">
-      <button
-        type="button"
-        className={`${TILE} border-transparent bg-white shadow-sm ring-1 ring-ink/5 hover:-translate-y-1 hover:shadow-lg hover:shadow-ink/10`}
-      >
-        <CategoryIcon icon={category.icon} type={category.type} className={TILE_ICON} />
-        <span className="line-clamp-2 w-full text-balance wrap-anywhere">{category.name}</span>
-      </button>
-    </Dropdown>
-  );
-}
-
-function AddTile({ onClick }) {
-  return (
-    <button type="button" onClick={onClick} className={`${TILE} border-dashed border-ink/20 text-ink/70 hover:border-note hover:text-note`}>
-      <span
-        aria-hidden="true"
-        className={`flex items-center justify-center transition ${TILE_ICON}`}
-      >
-        <PlusOutlined className="transition-transform duration-300 group-hover:rotate-90" />
-      </span>
-      Thêm
-    </button>
-  );
-}
-
-function HiddenList({ categories, onShow }) {
-  return (
-    <section className="shrink-0 animate-rise text-center tall:mt-2">
-      <h2 className="mb-2 text-sm text-ink/70">Đã ẩn, chạm để hiện lại</h2>
-      <div className="flex max-h-20 flex-wrap justify-center gap-2 overflow-y-auto">
-        {categories.map((category) => (
-          <Button key={category.id} shape="round" icon={<EyeOutlined />} onClick={() => onShow(category)}>
-            {category.name}
-          </Button>
-        ))}
-      </div>
-    </section>
-  );
+// Danh mục đã có thì thay bằng bản mới, chưa có thì thêm vào cuối
+function replaceOrAdd(categories, category) {
+  const isExisting = categories.some((item) => item.id === category.id);
+  if (!isExisting) return [...categories, category];
+  return categories.map((item) => (item.id === category.id ? category : item));
 }
 
 function LoadingGrid() {

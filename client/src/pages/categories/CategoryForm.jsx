@@ -15,15 +15,17 @@ export default function CategoryForm({ open, walletId, category, onClose, onSave
   async function submit({ name, icon, type }) {
     setSaving(true);
     try {
-      onSaved(
-        isEdit
-          ? await api(`/categories/${category.id}`, {
-              method: 'PUT',
-              body: { name, icon, hidden: category.hidden },
-            })
-          : await api('/categories', { method: 'POST', body: { walletId, name, icon, type } }),
-      );
+      let saved;
+      if (isEdit) {
+        const body = { name, icon, hidden: category.hidden };
+        saved = await api(`/categories/${category.id}`, { method: 'PUT', body });
+      } else {
+        const body = { walletId, name, icon, type };
+        saved = await api('/categories', { method: 'POST', body });
+      }
+      onSaved(saved);
     } catch (err) {
+      // 409: trùng tên. Báo ngay dưới ô nhập tên
       if (err.status === 409) form.setFields([{ name: 'name', errors: [err.message] }]);
       else message.error(err.message);
     } finally {

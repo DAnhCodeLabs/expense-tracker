@@ -4,6 +4,12 @@ import { createMonthExcel } from '../utils/excel.js';
 import { amount, id, latestDate, month } from '../utils/fields.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
+import {
+  filterByMonth,
+  filterByQuery,
+  getDayTotals,
+  getMonthTotals,
+} from '../utils/transactionQueries.js';
 import { findMyCategory, findMyWallet } from '../utils/wallet.js';
 
 const PAGE_SIZE = 20;
@@ -30,47 +36,21 @@ const NO_CATEGORY = { message: 'Không tìm thấy danh mục' };
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { walletId, month, type, categoryId, q, page } = listSchema.parse(req.query);
+  const query = listSchema.parse(req.query);
+  const { walletId, month, page } = query;
   if (!(await findMyWallet(walletId, req.userId))) return res.status(404).json(NOT_FOUND);
 
-  const inMonth = filterByMonth(walletId, month);
-  const filter = { ...inMonth };
-  if (type) filter.type = type;
-  if (categoryId) filter.categoryId = categoryId;
-  if (q) filter.note = { $regex: escapeRegex(q), $options: 'i' };
-
-  const [totals, days, items] = await Promise.all([
-    // Tổng thu, chi của cả tháng, không phụ thuộc bộ lọc
-    Transaction.aggregate([
-      { $match: inMonth },
-      { $group: { _id: '$type', total: { $sum: '$amount' } } },
-    ]),
-    // Tổng từng ngày của mọi khoản tìm được, không chỉ của trang đang xem
-    Transaction.aggregate([
-      { $match: filter },
-      {
-        $group: {
-          _id: '$date',
-          count: { $sum: 1 },
-          total: {
-            $sum: { $cond: [{ $eq: ['$type', 'income'] }, '$amount', { $multiply: ['$amount', -1] }] },
-          },
-        },
-      },
-    ]),
+  const filter = filterByQuery(query);
+  const [{ income, expense }, { count, dayTotals }, items] = await Promise.all([
+    getMonthTotals(walletId, month),
+    getDayTotals(filter),
     Transaction.find(filter)
       .sort({ date: -1, _id: -1 })
       .skip((page - 1) * PAGE_SIZE)
       .limit(PAGE_SIZE),
   ]);
 
-  res.json({
-    income: totals.find((item) => item._id === 'income')?.total ?? 0,
-    expense: totals.find((item) => item._id === 'expense')?.total ?? 0,
-    count: days.reduce((sum, day) => sum + day.count, 0),
-    dayTotals: Object.fromEntries(days.map((day) => [day._id, day.total])),
-    items: items.map(toJson),
-  });
+  res.json({ income, expense, count, dayTotals, items: items.map(toJson) });
 });
 
 router.get('/export', async (req, res) => {
@@ -124,11 +104,12 @@ router.put('/:id', async (req, res) => {
   }
 
   const { categoryId, type, amount, date, note } = transaction;
+  const oldValues = { categoryId, type, amount, date, note };
   transaction.set({ ...values, type: category.type });
   await transaction.save();
   // Danh mục mới vừa bị xóa trong lúc lưu: trả khoản này về như cũ
   if (!(await Category.exists({ _id: category._id }))) {
-    transaction.set({ categoryId, type, amount, date, note });
+    transaction.set(oldValues);
     await transaction.save();
     return res.status(404).json(NO_CATEGORY);
   }
@@ -155,16 +136,6 @@ async function findEditable(req, res) {
     return null;
   }
   return transaction;
-}
-
-// date là chuỗi YYYY-MM-DD nên so sánh như chữ. Tháng ngắn hơn 31 ngày vẫn đúng
-function filterByMonth(walletId, month) {
-  return { walletId, date: { $gte: `${month}-01`, $lte: `${month}-31` } };
-}
-
-// Để dấu chấm, dấu hỏi... trong từ khóa được hiểu là chữ thường, không phải ký hiệu tìm kiếm
-function escapeRegex(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function toJson({ id, categoryId, type, amount, date, note }) {
