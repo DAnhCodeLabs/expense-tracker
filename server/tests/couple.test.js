@@ -270,6 +270,25 @@ test('file Excel của ví đôi có tên người trả và tổng của từng
   ]);
 });
 
+test('xem trước Excel của ví đôi: "của tôi" theo người đang xem, người ngoài không xem được', async () => {
+  const wallet = await connect();
+  await pay(wallet, an, 300_000, '2026-06-01');
+  await pay(wallet, binh, 100_000, '2026-06-02');
+  const preview = (user) =>
+    call('get', `/transactions/export/preview?walletId=${wallet.id}&month=2026-06`, user);
+
+  const { body } = await preview(binh);
+  assert.equal(body.title, 'Chi chung tháng 06/2026');
+  assert.deepEqual(body.headers, ['Ngày', 'Danh mục', 'Ghi chú', 'Người trả', 'Số tiền']);
+  assert.deepEqual(body.rows.map((row) => row.slice(3)), [[an.user.name, 300_000], [binh.user.name, 100_000]]);
+  assert.deepEqual(body.totals, [
+    ['Tổng cộng', '', 400_000],
+    [`${binh.user.name} đã trả`, '', 100_000],
+    [`${an.user.name} đã trả`, '', 300_000],
+  ]);
+  assert.equal((await preview(nga)).status, 404);
+});
+
 test('một người rời: người ở lại chỉ xem, người rời không xem được nữa', async () => {
   const wallet = await connect();
   const item = await pay(wallet, an, 100_000);

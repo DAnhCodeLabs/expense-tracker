@@ -180,15 +180,6 @@ test('lọc theo người trả; khoản của người kia thì không sửa đ
   await expect(dialog(page)).toContainText('Sửa giao dịch');
 });
 
-test('tải Excel của ví đôi', async ({ page }) => {
-  const wallet = await connect();
-  await pay(wallet, an, 50_000);
-  await openCouple(page, '/transactions');
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Tải Excel' }).click();
-  expect((await download).suggestedFilename()).toBe(`giao-dich-${TODAY.slice(0, 7)}.xlsx`);
-});
-
 test('ngân sách và danh mục của ví đôi tách khỏi ví cá nhân', async ({ page }) => {
   const wallet = await connect();
   await openCouple(page, '/categories');

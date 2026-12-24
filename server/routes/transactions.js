@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { getPartner } from '../utils/coupleWallet.js';
 import { getShares } from '../utils/debt.js';
-import { createCoupleExcel, createMonthExcel } from '../utils/excel.js';
+import { buildCoupleSheet, buildMonthSheet, createExcel } from '../utils/excel.js';
 import { amount, date, id, month } from '../utils/fields.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
@@ -68,26 +68,19 @@ router.get('/', async (req, res) => {
   });
 });
 
+// Xem trước nội dung file Excel ngay trên trang web
+router.get('/export/preview', async (req, res) => {
+  const sheet = await buildSheet(req);
+  if (!sheet) return res.status(404).json(NOT_FOUND);
+  res.json(sheet);
+});
+
 router.get('/export', async (req, res) => {
-  const { walletId, month } = monthSchema.parse(req.query);
-  const wallet = await findMyWallet(walletId, req.userId);
-  if (!wallet) return res.status(404).json(NOT_FOUND);
-
-  const [categories, transactions] = await Promise.all([
-    Category.find({ walletId }),
-    Transaction.find(filterByMonth(walletId, month)).sort({ date: 1, _id: 1 }),
-  ]);
-  const names = new Map(categories.map((category) => [category.id, category.name]));
-
+  const sheet = await buildSheet(req);
+  if (!sheet) return res.status(404).json(NOT_FOUND);
   // Express tự đặt đúng kiểu file theo đuôi .xlsx
-  res.attachment(`giao-dich-${month}.xlsx`);
-  if (wallet.type === 'personal') {
-    res.send(await createMonthExcel(month, transactions, names));
-    return;
-  }
-  const [me, partner] = await Promise.all([User.findById(req.userId), getPartner(wallet, req.userId)]);
-  const people = { myId: me._id, myName: me.name, partnerName: partner?.name ?? 'Người kia' };
-  res.send(await createCoupleExcel(month, transactions, names, people));
+  res.attachment(sheet.fileName);
+  res.send(await createExcel(sheet));
 });
 
 router.post('/', async (req, res) => {
@@ -158,6 +151,24 @@ async function findEditable(req, res) {
     return null;
   }
   return transaction;
+}
+
+// Nội dung bảng Excel của tháng được yêu cầu, null nếu người gọi không có trong ví
+async function buildSheet(req) {
+  const { walletId, month } = monthSchema.parse(req.query);
+  const wallet = await findMyWallet(walletId, req.userId);
+  if (!wallet) return null;
+
+  const [categories, transactions] = await Promise.all([
+    Category.find({ walletId }),
+    Transaction.find(filterByMonth(walletId, month)).sort({ date: 1, _id: 1 }),
+  ]);
+  const names = new Map(categories.map((category) => [category.id, category.name]));
+  if (wallet.type === 'personal') return buildMonthSheet(month, transactions, names);
+
+  const [me, partner] = await Promise.all([User.findById(req.userId), getPartner(wallet, req.userId)]);
+  const people = { myId: me._id, myName: me.name, partnerName: partner?.name ?? 'Người kia' };
+  return buildCoupleSheet(month, transactions, names, people);
 }
 
 function toJson({ id, categoryId, type, amount, date, note }) {

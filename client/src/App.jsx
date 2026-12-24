@@ -8,7 +8,7 @@ import Login from './pages/auth/Login.jsx';
 import Register from './pages/auth/Register.jsx';
 import CoupleHome from './pages/couple/CoupleHome.jsx';
 import Home from './pages/home/Home.jsx';
-import { Budgets, Categories, Transactions } from './pages/lazyPages.js';
+import { Budgets, Categories, ExcelPreview, Transactions } from './pages/lazyPages.js';
 
 export default function App() {
   // undefined: chưa biết, null: chưa đăng nhập
@@ -39,6 +39,7 @@ export default function App() {
         <Route element={<AppLayout user={user} onLogout={() => setUser(null)} />}>
           <Route path="/" element={<HomeOfWallet user={user} />} />
           <Route path="/transactions" element={<Transactions />} />
+          <Route path="/transactions/excel" element={<ExcelPreview />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/categories" element={<Categories />} />
         </Route>

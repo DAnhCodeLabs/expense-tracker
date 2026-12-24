@@ -54,7 +54,7 @@ Về chi tiêu chung: [ninidas/cowallet](https://github.com/ninidas/cowallet) (A
 4. Danh mục có sẵn, và tự tạo thêm được
 5. Đặt ngân sách tháng cho từng danh mục, cảnh báo khi đạt 80% và 100%
 6. Tổng quan: số dư hiện có, tổng thu, tổng chi, chênh lệch, biểu đồ
-7. Tải Excel
+7. Xem file Excel ngay trên web, rồi tải về
 8. Kết nối người yêu bằng mã mời, rời ví đôi
 9. Tính ai cần gửi ai bao nhiêu, ghi nhận đã thanh toán
 
@@ -68,7 +68,7 @@ flowchart LR
   U([Người dùng]) --> C[Giao dịch]
   U --> D[Danh mục]
   U --> E[Ngân sách]
-  U --> F[Tổng quan, tải Excel]
+  U --> F[Tổng quan, xem và tải Excel]
   U --> G[Kết nối người yêu]
   P([Thành viên ví đôi]) --> H[Xem khoản chi chung]
   P --> I[Thanh toán]
@@ -144,7 +144,7 @@ flowchart LR
 
 Giao diện và API luôn cùng một địa chỉ, nên cookie hoạt động đơn giản và không cần cấu hình CORS. Khi lập trình, Vite chuyển các lời gọi `/api` sang Express. Khi chạy bằng `npm start`, Express phục vụ luôn bản build của React.
 
-Mỗi file trong `routes` là một nhóm API. Kiểm tra đăng nhập nằm ở `middlewares/auth.js`. Hàm dùng chung nằm ở `utils`, ví dụ `wallet.js` (kiểm tra thành viên của ví) và `excel.js` (tạo file Excel).
+Mỗi file trong `routes` là một nhóm API. Kiểm tra đăng nhập nằm ở `middlewares/auth.js`. Hàm dùng chung nằm ở `utils`, ví dụ `wallet.js` (kiểm tra thành viên của ví) và `excel.js` (dựng nội dung và tạo file Excel).
 
 ## 7. Cơ sở dữ liệu
 
@@ -247,6 +247,7 @@ Tất cả bắt đầu bằng `/api`. Trừ đăng ký, đăng nhập và đăn
 | POST | `/transactions` | Thêm | 5 |
 | PUT | `/transactions/:id` | Sửa | 5 |
 | DELETE | `/transactions/:id` | Xóa | 5 |
+| GET | `/transactions/export/preview?walletId=&month=` | Nội dung file Excel để xem trước trên web | 5 |
 | GET | `/transactions/export?walletId=&month=` | Tải file Excel | 5 |
 | GET | `/budgets?walletId=&month=` | Hạn mức, phần chuyển từ tháng trước, số được tiêu và đã chi của mọi danh mục chi | 6 |
 | PUT | `/budgets` | Đặt hạn mức từ một tháng trở đi | 6 |
@@ -260,7 +261,7 @@ Lỗi trả về một dạng thống nhất: `{ "message": "..." }`, với mã 
 
 **Danh sách giao dịch** trả về 20 khoản mỗi trang. Tổng thu, chi là của cả tháng, không đổi theo bộ lọc. Tổng từng ngày tính trên mọi khoản tìm được, không chỉ của trang đang xem.
 
-**File Excel** gồm cả tháng, không theo bộ lọc: các cột Ngày, Danh mục, Ghi chú, Thu, Chi, rồi dòng Tổng cộng và Còn lại.
+**File Excel** gồm cả tháng, không theo bộ lọc: các cột Ngày, Danh mục, Ghi chú, Thu, Chi, rồi dòng Tổng cộng và Còn lại. Bảng xem trước và file tải về dùng chung một nguồn (`server/utils/excel.js`), nên luôn giống nhau.
 
 ### Luồng thêm khoản chi
 
@@ -288,6 +289,7 @@ Máy tính có menu bên trái, điện thoại có menu dưới đáy. Có nút
 |---|---|---|
 | Tổng quan | Số dư hiện có; thu, chi, chênh lệch so với tháng trước; biểu đồ 6 tháng; chi vào đâu | Ai cần gửi ai, lịch sử gửi tiền; tổng chi, mỗi người trả bao nhiêu; biểu đồ 6 tháng; chi vào đâu |
 | Giao dịch | Có | Có, kèm tên người trả |
+| Xem file Excel | Mở từ trang Giao dịch: cột Thu, Chi | Mở từ trang Giao dịch: cột Người trả, tổng của từng người |
 | Ngân sách | Có | Có |
 | Danh mục | Có | Có |
 
@@ -365,7 +367,7 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 | 6 | Đăng nhập | Cookie `httpOnly`, giữ 7 ngày, đăng ký xong vào luôn |
 | 7 | Công nghệ | JavaScript, chỉ VND, backend chia theo `models`, `routes`, `middlewares`, `utils` |
 | 8 | Danh mục | Đang dùng thì chỉ ẩn, không xóa; có biểu tượng; không có danh mục con |
-| 9 | Giao dịch | Không ghi cho ngày tương lai; tìm ghi chú phải đúng dấu; tải ra file Excel |
+| 9 | Giao dịch | Không ghi cho ngày tương lai; tìm ghi chú phải đúng dấu; xem file Excel trên web trước khi tải |
 | 10 | Chi vượt thu | Vẫn cho ghi, chỉ cảnh báo; có số dư hiện có cộng dồn qua các tháng |
 | 11 | Ngân sách | Hạn mức tự lặp lại; dư thì cộng, vượt thì trừ vào tháng sau |
 | 12 | Thanh toán | Nằm trong Tổng quan của ví đôi, không làm trang riêng |

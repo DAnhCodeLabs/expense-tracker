@@ -290,6 +290,7 @@ test('người ngoài không xem, ghi, sửa, xóa, tải được', async () =>
     call('put', `/transactions/${id}`, binh, body),
     call('delete', `/transactions/${id}`, binh),
     call('get', `/transactions/export?walletId=${an.wallet.id}&month=2026-01`, binh),
+    preview('2026-01', binh),
   ]);
   for (const res of attempts) {
     assert.equal(res.status, 404);
@@ -307,6 +308,7 @@ test('chưa đăng nhập thì mọi API đều từ chối', async () => {
     call('put', `/transactions/${id}`, nobody, {}),
     call('delete', `/transactions/${id}`, nobody),
     call('get', `/transactions/export?walletId=${an.wallet.id}&month=2026-01`, nobody),
+    preview('2026-01', nobody),
   ]);
   for (const res of attempts) assert.equal(res.status, 401);
   assert.ok(await Transaction.findById(id));
@@ -347,6 +349,58 @@ async function downloadExcel(month) {
     });
   return { res, rows: res.status === 200 ? await readSheet(res.body) : null };
 }
+
+const preview = (month, user = an) =>
+  call('get', `/transactions/export/preview?walletId=${an.wallet.id}&month=${month}`, user);
+
+test('xem trước Excel: đúng nội dung, ô trống là chuỗi rỗng', async () => {
+  await create({ date: '2026-01-31', note: 'Phở' });
+  await create({ date: '2026-01-01', categoryId: salary.id, amount: 1000000 });
+  await create({ date: '2026-02-01', note: 'tháng khác' });
+
+  const res = await preview('2026-01');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, {
+    fileName: 'giao-dich-2026-01.xlsx',
+    sheetName: 'Tháng 01-2026',
+    title: 'Giao dịch tháng 01/2026',
+    headers: ['Ngày', 'Danh mục', 'Ghi chú', 'Thu', 'Chi'],
+    rows: [
+      ['2026-01-01', 'Lương', '', 1000000, ''],
+      ['2026-01-31', 'Ăn uống', 'Phở', '', 50000],
+    ],
+    totals: [
+      ['Tổng cộng', 1000000, 50000],
+      ['Còn lại (thu trừ chi)', 950000],
+    ],
+  });
+});
+
+test('xem trước Excel: tháng trống không có dòng nào, tháng sai thì từ chối', async () => {
+  const { body } = await preview('2026-03');
+  assert.deepEqual(body.rows, []);
+  assert.deepEqual(body.totals[0], ['Tổng cộng', 0, 0]);
+  assert.equal((await preview('2026-3')).status, 400);
+});
+
+test('xem trước Excel giống hệt file tải về, kể cả khi chi vượt thu', async () => {
+  await create({ date: '2026-01-02', note: '=1+1 "ngoặc" & <thẻ> 😀', amount: 999_999_999_999 });
+  await create({ date: '2026-01-05', categoryId: salary.id, amount: 1 });
+  const { body } = await preview('2026-01');
+  const { rows } = await downloadExcel('2026-01');
+
+  // Đổi bảng xem trước sang dạng đọc được từ file: ô trống là null, ô gộp để lại chỗ trống
+  const blank = (value) => (value === '' ? null : value);
+  const totalRow = ([label, ...cells]) => [label, null, null, ...cells, null].slice(0, 5).map(blank);
+  assert.deepEqual(rows, [
+    [body.title, null, null, null, null],
+    [null, null, null, null, null],
+    body.headers,
+    ...body.rows.map(([date, ...cells]) => [new Date(date), ...cells.map(blank)]),
+    ...body.totals.map(totalRow),
+  ]);
+  assert.equal(body.totals[1][1], 1 - 999_999_999_999);
+});
 
 test('tải Excel: đủ cột, đúng thứ tự ngày, có dòng tổng', async () => {
   await create({ date: '2026-01-31', note: '=1+1 "ngoặc" & <thẻ> 😀' });

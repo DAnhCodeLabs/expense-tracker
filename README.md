@@ -9,8 +9,12 @@
 | Giao dịch | Ngân sách |
 |---|---|
 | ![Trang giao dịch](docs/images/giao-dich.png) | ![Trang ngân sách](docs/images/ngan-sach.png) |
-| **Danh mục** | **Đăng nhập** |
-| ![Trang danh mục](docs/images/danh-muc.png) | ![Trang đăng nhập](docs/images/dang-nhap.png) |
+| **Danh mục** | **Xem file Excel** |
+| ![Trang danh mục](docs/images/danh-muc.png) | ![Xem trước file Excel](docs/images/xem-excel.png) |
+
+**Đăng nhập**
+
+![Trang đăng nhập](docs/images/dang-nhap.png)
 
 **Trên điện thoại**
 
@@ -27,7 +31,7 @@ Số liệu trong ảnh là ví dụ.
 - Giao dịch: ghi, sửa, xóa khoản thu và chi; xem theo tháng; lọc, tìm trong ghi chú; báo khi chi vượt thu
 - Ngân sách theo danh mục, tự lặp mỗi tháng: dư thì cộng, vượt thì trừ vào tháng sau; nhắc ở mức 80% và 100%
 - Ví đôi: kết nối bằng mã mời, ghi khoản chi chung, tự tính ai cần gửi ai (chia 50/50), ghi nhận đã gửi tiền
-- Tải giao dịch của tháng ra file Excel có sẵn dòng tổng cộng
+- Xem giao dịch của tháng dạng bảng Excel ngay trên web, có dòng tổng cộng, rồi tải file về
 - Giao diện tiếng Việt, dùng được trên máy tính, máy tính bảng và điện thoại
 
 ## Công nghệ
@@ -118,6 +122,7 @@ client/                  Giao diện (React)
 │   │   ├── couple/      Ví đôi: kết nối, tổng quan, gửi tiền
 │   │   ├── home/        Tổng quan
 │   │   ├── transactions/  Giao dịch
+│   │   ├── excel/       Xem trước file Excel
 │   │   ├── budgets/     Ngân sách
 │   │   └── categories/  Danh mục
 │   ├── components/      Phần giao diện nhiều trang dùng chung

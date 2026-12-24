@@ -1,6 +1,5 @@
 import { expect } from '@playwright/test';
 import dayjs from 'dayjs';
-import { readSheet } from 'read-excel-file/node';
 import Category from '../../server/models/Category.js';
 import Transaction from '../../server/models/Transaction.js';
 import { expectCentered, expectNoScroll, test, useDatabase } from './helpers.js';
@@ -272,21 +271,6 @@ test('có 25 khoản: hiện 20, bấm Xem thêm thì đủ', async ({ page }) =
   await expect(page.getByRole('button', { name: /Xem thêm/ })).toHaveCount(0);
 });
 
-test('tải Excel của tháng đang xem', async ({ page }) => {
-  await seed(['Ăn uống', 71000, 'Pizza', `${LAST_MONTH}-05`], ['Ăn uống', 1000, 'tháng này']);
-  await open(page);
-  await page.getByRole('button', { name: 'Tháng trước' }).click();
-  await expect(row(page, 'Pizza')).toBeVisible();
-
-  const waiting = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Tải Excel' }).click();
-  const file = await waiting;
-  expect(file.suggestedFilename()).toBe(`giao-dich-${LAST_MONTH}.xlsx`);
-  const rows = await readSheet(await file.path());
-  expect(rows[3].slice(1)).toEqual(['Ăn uống', 'Pizza', null, 71000]);
-  expect(rows).toHaveLength(6);
-});
-
 test('danh mục ẩn không có trong form ghi mới, khoản cũ vẫn sửa được', async ({ page }) => {
   await seed(['Ăn uống', 50000, 'Phở sáng']);
   await Category.updateOne({ walletId: user.wallet._id, name: 'Ăn uống' }, { hidden: true });
@@ -402,7 +386,7 @@ for (const [width, height] of sizes) {
     expect(problems).toEqual({ outside: 0, overlapping: 0 });
 
     await expectCentered(page, page.getByRole('button', { name: 'Ghi khoản mới' }));
-    await expect(page.getByRole('main').getByText('Tải Excel')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('main').getByText('Xem Excel')).toBeInViewport({ ratio: 1 });
     const search = await page.getByLabel('Tìm trong ghi chú').boundingBox();
     expect(search.width).toBeGreaterThan(100);
     const cutLabels = await page

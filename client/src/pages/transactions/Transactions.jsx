@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { App, Button, Result } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { api, download, loadCategories } from '../../utils/api.js';
+import { api, loadCategories } from '../../utils/api.js';
 import LoadingRows from '../../components/LoadingRows.jsx';
 import MonthPicker from '../../components/MonthPicker.jsx';
+import { readMonth } from '../../utils/month.js';
 import { withTransition } from '../../utils/transition.js';
 import CoupleMonthCard from '../couple/CoupleMonthCard.jsx';
 import ReadOnlyNotice from '../couple/ReadOnlyNotice.jsx';
@@ -23,7 +24,10 @@ export default function Transactions() {
   // { walletId, categories }, undefined khi chưa tải xong
   const [wallet, setWallet] = useState();
   const categories = wallet?.categories;
-  const [month, setMonth] = useState(() => dayjs().startOf('month'));
+  // Từ trang xem Excel quay lại thì vẫn ở tháng đang xem
+  const [params] = useSearchParams();
+  const [month, setMonth] = useState(() => readMonth(params.get('month')));
+  const navigate = useNavigate();
   const [filter, setFilter] = useState(NO_FILTER);
   // undefined: đang tải lần đầu
   const [data, setData] = useState();
@@ -85,15 +89,6 @@ export default function Transactions() {
     }
   }
 
-  async function exportExcel() {
-    try {
-      const params = new URLSearchParams({ walletId: wallet.walletId, month: monthText });
-      await download(`/transactions/export?${params}`, `giao-dich-${monthText}.xlsx`);
-    } catch (err) {
-      message.error(err.message);
-    }
-  }
-
   function openForm(transaction) {
     if (isReadOnly) return;
     // Trong ví đôi, ai ghi thì người đó sửa
@@ -145,7 +140,7 @@ export default function Transactions() {
         categories={categories}
         partnerName={partner?.name}
         onChange={(change) => setFilter((current) => ({ ...current, ...change }))}
-        onExport={exportExcel}
+        onOpenExcel={() => navigate(`/transactions/excel?month=${monthText}`)}
       />
 
       {/* Chỉ phần này cuộn khi có nhiều giao dịch */}

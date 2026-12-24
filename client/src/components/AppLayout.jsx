@@ -76,7 +76,8 @@ export default function AppLayout({ user, onLogout }) {
 }
 
 function Menu({ pathname }) {
-  const current = PAGES.findIndex((page) => page.path === pathname);
+  // Trang con như /transactions/excel vẫn tính là đang ở mục Giao dịch
+  const current = PAGES.findIndex((page) => pathname === page.path || pathname.startsWith(`${page.path}/`));
 
   return (
     <nav
@@ -92,7 +93,7 @@ function Menu({ pathname }) {
         <NavLink
           key={page.path}
           to={page.path}
-          end
+          end={page.path === '/'}
           className="relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-sm text-white! focus-visible:outline-2 focus-visible:outline-white md:h-12 md:flex-none md:flex-row md:gap-3 md:px-4 md:text-base"
         >
           <span aria-hidden="true" className="text-lg">

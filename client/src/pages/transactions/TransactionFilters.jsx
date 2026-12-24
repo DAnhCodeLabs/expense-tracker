@@ -5,8 +5,8 @@ import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons';
 const SEGMENTED =
   'min-w-0 flex-1 max-[23rem]:[&_.ant-segmented-item-label]:px-1 lg:w-56 lg:flex-none';
 
-// Hàng lọc và nút tải Excel. Có partnerName là ví đôi: lọc theo người trả thay cho thu, chi
-export default function TransactionFilters({ filter, categories = [], partnerName, onChange, onExport }) {
+// Hàng lọc và nút xem Excel. Có partnerName là ví đôi: lọc theo người trả thay cho thu, chi
+export default function TransactionFilters({ filter, categories = [], partnerName, onChange, onOpenExcel }) {
   const [text, setText] = useState(filter.q);
 
   // Chờ người dùng ngừng gõ rồi mới tìm
@@ -52,14 +52,14 @@ export default function TransactionFilters({ filter, categories = [], partnerNam
         />
       )}
       <Button
-        aria-label="Tải Excel"
-        title="Tải các giao dịch của tháng này về file Excel"
+        aria-label="Xem Excel"
+        title="Xem các giao dịch của tháng này dạng Excel, rồi tải về nếu muốn"
         icon={<FileExcelOutlined className="text-emerald-700" />}
         disabled={categories.length === 0}
-        onClick={onExport}
+        onClick={onOpenExcel}
         className="lg:order-last"
       >
-        Tải Excel
+        Xem Excel
       </Button>
       {/* Dưới cỡ máy tính: ngắt xuống hàng thứ hai */}
       <div className="basis-full lg:hidden" />
