@@ -95,6 +95,9 @@ client/
 ├── src/categories/   Trang danh mục
 ├── src/transactions/ Trang giao dịch
 ├── src/budgets/      Trang ngân sách
+├── src/App.jsx       Danh sách các trang và đường dẫn
+├── src/AppLayout.jsx Khung chung: menu, nút đăng xuất
+├── src/api.js        Gọi API của server
 └── tests/            Test trên trình duyệt
 server/
 ├── models/           Khai báo dữ liệu
@@ -104,11 +107,14 @@ server/
 ├── budget.js         Tính ngân sách và phần chuyển sang tháng sau
 ├── client.js         Phục vụ giao diện khi chạy thật
 ├── excel.js          Tạo file Excel
+├── fields.js         Kiểm tra dữ liệu dùng chung: mã, tháng, số tiền
 └── wallet.js         Tạo ví, kiểm tra thành viên của ví
 docs/                 Ảnh chụp màn hình
 ```
 
 Phân tích nghiệp vụ, thiết kế cơ sở dữ liệu và danh sách API: [THIET-KE.md](THIET-KE.md).
+
+Code trong dự án ưu tiên đơn giản, dễ hiểu cho người mới học: xem [Quy tắc viết code](THIET-KE.md#14-quy-tắc-viết-code).
 
 ## Vài điểm kỹ thuật
 

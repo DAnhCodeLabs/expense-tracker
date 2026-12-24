@@ -357,3 +357,27 @@ Mỗi bước làm trọn một chức năng, cả backend lẫn frontend.
 | 9 | Giao dịch | Không ghi cho ngày tương lai; tìm ghi chú phải đúng dấu; tải ra file Excel |
 | 10 | Chi vượt thu | Vẫn cho ghi, chỉ cảnh báo; có số dư hiện có cộng dồn qua các tháng |
 | 11 | Ngân sách | Hạn mức tự lặp lại; dư thì cộng, vượt thì trừ vào tháng sau |
+
+## 14. Quy tắc viết code
+
+Mục tiêu: người mới học lập trình web đọc vào là hiểu. Có nhiều cách làm thì chọn cách **dễ hiểu nhất**, không chọn cách hay nhất hay ngắn nhất.
+
+**Code**
+
+- Mỗi hàm làm một việc. Tên hàm, tên biến nói rõ nó là gì, không viết tắt
+- Ưu tiên cú pháp quen thuộc: `if`, `map`, `filter`, `async/await`. Không gộp nhiều bước vào một dòng khó đọc
+- Không viết sẵn cho nhu cầu chưa có. Chỉ tách phần dùng chung khi đã có ít nhất hai nơi dùng
+- Không thêm thư viện nếu vài dòng code là đủ
+- Ghi chú bằng tiếng Việt, ngắn gọn, giải thích **vì sao** làm vậy. Đoạn khó tránh khỏi thì ghi chú kỹ hơn
+- Xóa code không còn dùng
+
+**Thư mục và file**
+
+- Mỗi trang một thư mục, tên thư mục là tên chức năng: `transactions`, `budgets`, `categories`
+- Nhìn tên file là đoán được bên trong có gì. Mỗi file một nhiệm vụ
+- File dài quá khoảng 200 dòng thì xem lại để tách
+- Không lồng thư mục quá sâu. Phần chỉ một trang dùng thì để trong thư mục của trang đó
+
+**Không được bỏ để cho gọn:** kiểm tra dữ liệu nhập, phân quyền, xử lý lỗi và test.
+
+Quy tắc áp dụng cho code mới từ ngày 24/12/2026. Một số file cũ như `Budgets.jsx`, `Transactions.jsx` và `transition.js` chưa theo đúng, sẽ viết gọn lại dần.
